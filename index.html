@@ -44,7 +44,6 @@
 - 33_JS_READING_EXERCISE_STUDIO_AND_RUNTIME : [โหมด 3] RE_PROMPT_TEMPLATES, Form & Runtime วิชาอ่าน
 - 34_JS_DEV_CONSOLE_SAVE_TEST_INJECT   : ระบบ Console Bar (Save/Load Snapshot, Stage Injection ข้ามด่าน, ปุ่ม Self-Test ปุ่มเดียวในตัว)
 - 35_JS_LEARNER_PORTAL_AND_SERVER_LESSONS : ระบบหน้าผู้เรียน, อัปโหลด/โหลด Excel จากเซิร์ฟเวอร์ (Firebase + Local Fallback), Hook สลับหน้าพอร์ทัล
-- 35B_JS_CLIPBOARD_AUTOPASTE_FIX       : ทับปุ่ม "วาง JSON" ทุกโหมดหลัง window load (อ่านคลิปบอร์ดครั้งเดียว, เติมช่อง+บันทึกอัตโนมัติ, fallback modal ทันทีด้วย alreadyTriedClipboard)
 - 36_JS_COPY_EXAM_STUDIO_AND_RUNTIME   : [โหมด 4] CE_PROMPT_TEMPLATES, Batch/Continuation Prompt อัตโนมัติ, Runtime + ลิงก์เฉลยหลังตอบ, Excel/Monitor/Inspector Hooks + ปิดแท็ก HTML
 [/TOC] -->
 
@@ -11122,7 +11121,7 @@ SEARCH:
 
 <!-- [BLOCK:33_JS_READING_EXERCISE_STUDIO_AND_RUNTIME] -->
     // =========================================================================
-    // ยูทิลิตี้คลิปบอร์ดแบบไม่เด้ง alert ขวางหน้าจอ (รองรับ GitHub Pages / มือถือ / แท็บเล็ต)
+    // ยูทิลิตี้คลิปบอร์ดแบบวางลงช่องได้เลยในทีเดียว (ไม่เปิด Modal ป๊อปอัพขวางหน้าจอ)
     // =========================================================================
     function safeCopyToClipboard(text, fallbackEl = null, successMsg = "📋 ก๊อปปี้เรียบร้อย!") {
       const value = String(text ?? "");
@@ -11162,128 +11161,29 @@ SEARCH:
       }
     }
 
-    function openQuickPasteFallbackModal(targetTextareaEl, options = {}) {
-      const {
-        clearFirst = true,
-        onClear = null,
-        onAfterText = null
-      } = options;
-
-      let modal = document.getElementById('quickPasteFallbackModal');
-      if (!modal) {
-        modal = document.createElement('div');
-        modal.id = 'quickPasteFallbackModal';
-        modal.className = 'hidden fixed inset-0 bg-[#2b2621]/70 backdrop-blur-xs z-[9700] flex items-center justify-center p-3 sm:p-5';
-        modal.innerHTML = `
-          <div class="bg-[#fcfbf9] rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden border-2 border-[#bc6c25] flex flex-col">
-            <div class="p-3.5 sm:p-4 border-b border-[#eee8dc] bg-[#fdf3e7] flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-xl">📋</span>
-                <div>
-                  <h3 class="font-black text-sm sm:text-base text-[#874404]">วางข้อความ / รหัส JSON</h3>
-                  <p class="text-[11px] text-[#783902]">เบราว์เซอร์จำกัดการอ่านคลิปบอร์ดอัตโนมัติบนแพลตฟอร์มนี้</p>
-                </div>
-              </div>
-              <button type="button" id="qpFallbackCloseBtn" class="text-[#887a6a] hover:text-[#383127] text-2xl font-bold px-2 leading-none">✕</button>
-            </div>
-            <div class="p-4 space-y-3">
-              <div class="text-xs font-bold text-[#42392e] bg-[#f5f1e8] border border-[#ded5c5] rounded-xl p-2.5 leading-relaxed">
-                👆 กด <span class="bg-white px-1.5 py-0.5 rounded border border-[#cfc3af] font-mono">Ctrl+V</span> (หรือแตะค้างในช่องด้านล่างแล้วกด <b>"วาง"</b>) ระบบจะนำเข้าและบันทึกให้อัตโนมัติทันที
-              </div>
-              <div id="qpExistingBoxWrap" class="hidden p-2.5 rounded-xl bg-[#eef2e6] border border-[#a3b18a] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span id="qpExistingInfo" class="font-bold text-[#283618]"></span>
-                <button type="button" id="qpUseExistingBtn" class="bg-[#606c38] hover:bg-[#4d572d] text-[#fefae0] font-black px-3 py-1.5 rounded-xl text-xs shadow-2xs transition">✅ ใช้ข้อความเดิมในช่องบันทึกเลย</button>
-              </div>
-              <textarea id="quickPasteFallbackInput" rows="7" placeholder="👆 แตะค้างที่นี่แล้วกด 'วาง' หรือกด Ctrl+V / Cmd+V ระบบจะบันทึกให้อัตโนมัติ..."
-                        style="user-select: text !important; -webkit-user-select: text !important; -webkit-touch-callout: default !important;"
-                        class="w-full border-2 border-[#bc6c25] rounded-2xl p-3 text-xs font-mono bg-white text-[#353028] focus:outline-none focus:ring-2 focus:ring-[#bc6c25]"></textarea>
-            </div>
-            <div class="p-3.5 bg-[#f5f1e8] border-t border-[#eee8dc] flex flex-wrap items-center justify-end gap-2">
-              <button type="button" id="qpFallbackCancelBtn" class="bg-white hover:bg-[#f4f1ea] text-[#5c5042] border border-[#cfc3af] font-bold px-4 py-2 rounded-xl text-xs transition">ยกเลิก</button>
-              <button type="button" id="qpFallbackConfirmBtn" class="bg-[#606c38] hover:bg-[#4d572d] text-[#fefae0] font-black px-5 py-2 rounded-xl text-xs shadow-xs transition">✅ บันทึกข้อความที่วาง</button>
-            </div>
-          </div>
-        `;
-        document.body.appendChild(modal);
-      }
-
-      const modalInput = document.getElementById('quickPasteFallbackInput');
-      const existingWrap = document.getElementById('qpExistingBoxWrap');
-      const existingInfo = document.getElementById('qpExistingInfo');
-      const useExistingBtn = document.getElementById('qpUseExistingBtn');
-      const confirmBtn = document.getElementById('qpFallbackConfirmBtn');
-      const cancelBtn = document.getElementById('qpFallbackCancelBtn');
-      const closeBtn = document.getElementById('qpFallbackCloseBtn');
-
-      modalInput.value = "";
-      let committed = false;
-
-      const closeModal = () => {
-        modal.classList.add('hidden');
-        modalInput.onpaste = null;
-        modalInput.oninput = null;
-        modal.onclick = null;
-        if (targetTextareaEl) targetTextareaEl.classList.remove('paste-target-highlight');
-      };
-
-      const commitText = (rawVal, useExistingOnly = false) => {
-        if (committed) return;
-        const txt = String(rawVal ?? "");
-        if (!txt.trim()) {
-          if (typeof showToast === 'function') showToast("⚠️ กรุณาวางข้อความในช่องก่อนกดบันทึกครับ");
-          modalInput.focus();
-          return;
-        }
-        committed = true;
-        closeModal();
-        if (!useExistingOnly && targetTextareaEl) {
-          if (clearFirst) {
-            targetTextareaEl.value = "";
-            if (typeof onClear === 'function') onClear();
-          }
-          targetTextareaEl.value = txt;
-        }
-        if (typeof onAfterText === 'function') onAfterText(txt);
-      };
-
-      const existingVal = targetTextareaEl ? (targetTextareaEl.value || "").trim() : "";
-      if (existingVal) {
-        existingWrap.classList.remove('hidden');
-        existingInfo.innerText = `💡 มีข้อความในช่องเดิมแล้ว (${existingVal.length} ตัวอักษร)`;
-        useExistingBtn.onclick = () => commitText(targetTextareaEl.value, true);
-      } else {
-        existingWrap.classList.add('hidden');
-        useExistingBtn.onclick = null;
-      }
-
-      modalInput.onpaste = (ev) => {
-        const direct = ev.clipboardData ? ev.clipboardData.getData('text') : "";
-        setTimeout(() => {
-          const val = (direct && direct.trim()) ? direct : modalInput.value;
-          if (val && val.trim()) commitText(val, false);
-        }, 15);
-      };
-
-      modalInput.oninput = () => {
-        if (modalInput.value && modalInput.value.trim()) {
-          setTimeout(() => {
-            if (!committed && modalInput.value.trim()) commitText(modalInput.value, false);
-          }, 30);
-        }
-      };
-
-      confirmBtn.onclick = () => commitText(modalInput.value, false);
-      cancelBtn.onclick = closeModal;
-      closeBtn.onclick = closeModal;
-      modal.onclick = (ev) => {
-        if (ev.target === modal) closeModal();
-      };
-
-      modal.classList.remove('hidden');
+    function focusTextareaForDirectPaste(textareaEl) {
+      if (!textareaEl) return;
       try {
-        modalInput.focus();
-        setTimeout(() => { try { modalInput.focus(); } catch (_) {} }, 40);
+        textareaEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } catch (_) {}
+      textareaEl.classList.add('paste-target-highlight');
+      if (textareaEl.dataset.highlightResetBound !== 'true') {
+        textareaEl.dataset.highlightResetBound = 'true';
+        textareaEl.addEventListener('input', () => {
+          textareaEl.classList.remove('paste-target-highlight');
+        });
+      }
+      try {
+        textareaEl.focus();
+      } catch (_) {}
+      if (typeof showToast === 'function') {
+        showToast("👆 แตะวาง (Ctrl+V / วาง) ลงในช่องที่ไฮไลต์ได้เลย");
+      }
+    }
+
+    function openQuickPasteFallbackModal(targetTextareaEl) {
+      // ปิดการใช้ Modal ป๊อปอัพขวางหน้าจอ ให้โฟกัสตรงเข้าช่องข้อความเดิมทันที
+      focusTextareaForDirectPaste(targetTextareaEl);
     }
 
     async function smartPasteIntoTextarea(textareaEl, options = {}) {
@@ -11292,12 +11192,11 @@ SEARCH:
         clearFirst = true,
         onClear = null,
         onAfterText = null,
-        alreadyTriedClipboard = false,
         emptyClipboardMsg = "⚠️ คลิปบอร์ดว่างเปล่า กรุณาก๊อปปี้ข้อความก่อนกดวาง"
       } = options;
 
-      // 1. เรียกอ่านคลิปบอร์ดทันทีเป็นคำสั่งแรกสุด (รักษา User Gesture สำหรับ GitHub Pages / Safari / Chrome)
-      if (!alreadyTriedClipboard && navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+      // 1. เรียกอ่านคลิปบอร์ดทันทีเป็นคำสั่งแรกสุดแบบตรงไปตรงมาเหมือนโปรแกรมแรก
+      if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
         try {
           const clipText = await navigator.clipboard.readText();
           if (clipText && clipText.trim()) {
@@ -11317,17 +11216,31 @@ SEARCH:
           if (typeof showToast === 'function') showToast(emptyClipboardMsg);
           return;
         } catch (_) {
-          // ถูกจำกัดสิทธิ์ -> เปิด Quick Paste Fallback Modal กลางหน้าจอทันที
+          // หากเบราว์เซอร์จำกัด readText() ให้ลองวางตรงลงช่องโดยไม่เปิด Modal ป๊อปอัพ
         }
       }
 
-      // 2. Fallback Modal กลางหน้าจอ (ไม่ต้องพึ่ง Toast เล็กๆ และไม่ล้างข้อความเดิมก่อนวางจริง)
-      openQuickPasteFallbackModal(textareaEl, { clearFirst, onClear, onAfterText });
+      // 2. ลองวางตรงด้วย execCommand('paste') โดยไม่ล้างข้อความเดิมจนกว่าจะวางสำเร็จ
+      const prevValue = textareaEl.value;
+      try {
+        textareaEl.focus();
+        if (clearFirst) textareaEl.select();
+        const ok = document.execCommand('paste');
+        if (ok && textareaEl.value && textareaEl.value.trim() && (!clearFirst || textareaEl.value !== prevValue)) {
+          textareaEl.classList.remove('paste-target-highlight');
+          if (typeof onAfterText === 'function') onAfterText(textareaEl.value);
+          return;
+        }
+      } catch (_) {}
+
+      if (textareaEl.value !== prevValue) textareaEl.value = prevValue;
+      focusTextareaForDirectPaste(textareaEl);
     }
 
     window.safeCopyToClipboard = safeCopyToClipboard;
     window.smartPasteIntoTextarea = smartPasteIntoTextarea;
     window.openQuickPasteFallbackModal = openQuickPasteFallbackModal;
+    window.focusTextareaForDirectPaste = focusTextareaForDirectPaste;
 
     // =========================================================================
     // หมวดที่ 3: เจนจากแบบฝึกหัด (วิชาอ่าน: บทความความรู้ + แบบฝึกประกบ + แบบฝึกจริงจากรูป)
@@ -12818,7 +12731,6 @@ SEARCH:
 
         if (num === 2) {
           const newMap = {};
-          let anyReconciled = false;
           const addQuestionToArt = (rawIdx, artTitle, qObj, fallbackIdx = 1, fallbackContent = "") => {
             if (!qObj || typeof qObj !== 'object') return;
             const resolvedIdx = resolveArticleIndexFromArticlesList(
@@ -12836,9 +12748,8 @@ SEARCH:
             if (fallbackContent || qObj.article_content || qObj.passage) {
               norm.article_content = cleanAiArtifacts(String(qObj.article_content || qObj.passage || fallbackContent));
             }
-            if (checkAndReconcileReQuestion(norm, `แบบฝึกหัดประกบ (บทความที่ ${key} ข้อที่ ${newMap[key].length + 1})`, silent)) {
-              anyReconciled = true;
-            }
+            // ตรวจความสอดคล้องแบบไม่เด้ง confirm() ขวางขณะวาง JSON
+            checkAndReconcileReQuestion(norm, `แบบฝึกหัดประกบ (บทความที่ ${key} ข้อที่ ${newMap[key].length + 1})`, true);
             newMap[key].push(norm);
           };
 
@@ -12881,43 +12792,24 @@ SEARCH:
           const totalCount = Object.values(newMap).reduce((sum, arr) => sum + arr.length, 0);
           if (totalCount === 0) throw new Error("ไม่พบข้อสอบประกบบทความ (ต้องมี questions หรือ q/correct)");
           reFormData.practiceByArticle = newMap;
-          if (anyReconciled && document.getElementById('reJson2Box')) {
-            const sets = Object.entries(reFormData.practiceByArticle)
-              .sort((a, b) => Number(a[0]) - Number(b[0]))
-              .map(([k, qs]) => ({
-                article_index: Number(k),
-                article_title: qs[0]?.article_title || "",
-                questions: qs.map(({ _answerMismatch, _articleKey, _qIdx, ...rest }) => rest)
-              }));
-            document.getElementById('reJson2Box').value = JSON.stringify(sets, null, 2);
-          }
           updateReBadges();
           saveFormToLocalStorage(false);
-          if (!silent || showErrorOnBadge) showToast(anyReconciled ? `🔧 สลับเฉลยให้ตรงกับคำอธิบายและบันทึก ${totalCount} ข้อเรียบร้อย!` : `✅ บันทึกแบบฝึกหัดประกบ ${totalCount} ข้อ เรียบร้อย!`);
+          if (!silent || showErrorOnBadge) showToast(`✅ บันทึกแบบฝึกหัดประกบ ${totalCount} ข้อ เรียบร้อย!`);
           return;
         }
 
         if (num === 3) {
           const arr = Array.isArray(parsed) ? parsed : (parsed?.exercises || parsed?.questions || parsed?.real_exercises || parsed?.data || parsed?.items || []);
           if (!Array.isArray(arr) || arr.length === 0) throw new Error("ไม่พบรายการแบบฝึกหัดจริง");
-          let anyReconciled = false;
           reFormData.realExercises = arr.map((item, idx) => {
             const norm = normalizeMcqItem(item, "", idx);
-            if (checkAndReconcileReQuestion(norm, `แบบฝึกหัดจริง ข้อที่ ${idx + 1}`, silent)) {
-              anyReconciled = true;
-            }
+            // ตรวจความสอดคล้องแบบไม่เด้ง confirm() ขวางขณะวาง JSON
+            checkAndReconcileReQuestion(norm, `แบบฝึกหัดจริง ข้อที่ ${idx + 1}`, true);
             return norm;
           });
-          if (anyReconciled && document.getElementById('reJson3Box')) {
-            document.getElementById('reJson3Box').value = JSON.stringify(
-              reFormData.realExercises.map(({ _answerMismatch, ...rest }) => rest),
-              null,
-              2
-            );
-          }
           updateReBadges();
           saveFormToLocalStorage(false);
-          if (!silent || showErrorOnBadge) showToast(anyReconciled ? `🔧 สลับเฉลยให้ตรงกับคำอธิบายและบันทึกแบบฝึกหัดจริง ${reFormData.realExercises.length} ข้อ!` : `✅ บันทึกแบบฝึกหัดจริงจากรูป ${reFormData.realExercises.length} ข้อ เรียบร้อย!`);
+          if (!silent || showErrorOnBadge) showToast(`✅ บันทึกแบบฝึกหัดจริงจากรูป ${reFormData.realExercises.length} ข้อ เรียบร้อย!`);
         }
       } catch (err) {
         if (!silent || showErrorOnBadge) {
@@ -12926,7 +12818,9 @@ SEARCH:
             badge.innerText = `❌ JSON ไม่ตรง: ${err.message}`;
             badge.className = "text-[#a4422e] font-black";
           }
-          if (!silent) showToast(`❌ JSON ขั้นตอนที่ ${num + 1} ไม่ตรงรูปแบบ: ${err.message}`);
+          if (!silent) {
+            alert(`❌ รูปแบบ JSON ขั้นตอนที่ ${num + 1} ไม่ถูกต้อง:\n${err.message}`);
+          }
         }
       }
     }
@@ -15775,121 +15669,6 @@ SEARCH:
     })();
 <!-- [/BLOCK:35_JS_LEARNER_PORTAL_AND_SERVER_LESSONS] -->
 
-<!-- [BLOCK:35B_JS_CLIPBOARD_AUTOPASTE_FIX] -->
-    // =========================================================================
-    // แก้ปุ่ม "วาง JSON" ทุกโหมด: อ่านคลิปบอร์ดครั้งเดียว (รักษา user gesture) แล้วเติมช่อง+บันทึกทันที
-    // ติดตั้งหลัง window 'load' เพื่อทับ createSafePasteAndSave เดิมที่อยู่ใน IIFE ของบล็อก 36
-    // =========================================================================
-    (function installClipboardAutoPasteFix() {
-      const install = () => {
-        if (window.__autoPasteFixInstalled) return;
-        window.__autoPasteFixInstalled = true;
-
-        const makePaste = (boxId, onSaveFn, badgeId = null, onClearFn = null) => {
-          return async function (...args) {
-            const box = document.getElementById(boxId);
-            if (!box) return;
-
-            let clipText = null;
-            let clipErr = null;
-            if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
-              try {
-                clipText = await navigator.clipboard.readText();
-              } catch (e) {
-                clipErr = e;
-              }
-            } else {
-              clipErr = new Error("Clipboard API ไม่พร้อมใช้งาน");
-            }
-
-            if (clipErr) {
-              // อ่านไม่ได้ (สิทธิ์/Safari) -> เปิดช่องวางทันที ไม่ลองอ่านซ้ำเพราะ user gesture หมดอายุแล้ว
-              if (typeof window.smartPasteIntoTextarea === 'function') {
-                await window.smartPasteIntoTextarea(box, {
-                  clearFirst: true,
-                  alreadyTriedClipboard: true,
-                  onClear: onClearFn,
-                  onAfterText: () => onSaveFn(...args)
-                });
-                return;
-              }
-              alert(`⚠️ เบราว์เซอร์ไม่อนุญาตให้อ่านคลิปบอร์ดอัตโนมัติ (${clipErr.message})\nกรุณากด Ctrl+V วางในช่องข้อความโดยตรง`);
-              box.focus();
-              return;
-            }
-
-            if (!clipText || !clipText.trim()) {
-              // คงข้อความเดิมในช่องไว้
-              showToast("⚠️ คลิปบอร์ดว่างเปล่า กรุณาก๊อปปี้รหัส JSON ก่อนครับ");
-              return;
-            }
-
-            if (typeof onClearFn === 'function') onClearFn();
-            box.value = clipText;
-            box.classList.remove('paste-target-highlight');
-            try {
-              onSaveFn(...args);
-            } catch (saveErr) {
-              if (badgeId) {
-                const badge = document.getElementById(badgeId);
-                if (badge) {
-                  badge.innerText = `❌ รหัส JSON มีปัญหา: ${saveErr.message}`;
-                  badge.className = "text-[#a4422e] font-black";
-                }
-              }
-              alert(`❌ รหัส JSON ที่นำมาวางมีปัญหา:\n${saveErr.message}`);
-            }
-          };
-        };
-
-        // โหมด 2
-        if (typeof window.pasteAndSaveEpR1 === 'function' && typeof window.saveEpR1FromBox === 'function') {
-          window.pasteAndSaveEpR1 = makePaste('epJsonR1Box', () => window.saveEpR1FromBox(false), 'epBadgeR1Saved');
-        }
-        if (typeof window.pasteAndSaveEpR2 === 'function' && typeof window.saveEpR2FromBox === 'function') {
-          window.pasteAndSaveEpR2 = makePaste('epJsonR2Box', () => window.saveEpR2FromBox(false), 'epBadgeR2Saved');
-        }
-        if (typeof window.pasteAndSaveEpR3 === 'function' && typeof window.saveEpR3FromBox === 'function') {
-          window.pasteAndSaveEpR3 = makePaste('epJsonR3Box', () => window.saveEpR3FromBox(false), 'epBadgeR3Saved');
-        }
-
-        // โหมด 1
-        if (typeof window.pasteAndSaveStories === 'function' && typeof window.saveStoriesFromJson === 'function') {
-          window.pasteAndSaveStories = makePaste('jsonStoryBox', () => window.saveStoriesFromJson(), 'badgeStorySaved');
-        }
-        if (typeof window.pasteAndSaveCloze === 'function' && typeof window.saveClozeCards === 'function') {
-          window.pasteAndSaveCloze = makePaste('jsonClozeBox', () => window.saveClozeCards(), 'badgeClozeSaved');
-        }
-        if (typeof window.pasteAndSaveRound === 'function' && typeof window.saveJsonToRound === 'function') {
-          window.pasteAndSaveRound = async function (roundKey) {
-            const boxId = roundKey === 'round1' ? 'jsonRound1Box' : 'jsonRound2Box';
-            const badgeId = roundKey === 'round1' ? 'badgeRound1Saved' : 'badgeRound2Saved';
-            return makePaste(boxId, () => window.saveJsonToRound(roundKey), badgeId)();
-          };
-        }
-
-        // โหมด 3 (ปุ่ม "วาง JSON ครั้งที่ 1/2/3")
-        if (typeof window.pasteAndSaveReJson === 'function' && typeof window.saveReJsonFromBox === 'function') {
-          window.pasteAndSaveReJson = async function (num) {
-            const onClear = () => {
-              if (num === 1) reFormData.articles = [];
-              else if (num === 2) reFormData.practiceByArticle = {};
-              else if (num === 3) reFormData.realExercises = [];
-              if (typeof updateReBadges === 'function') updateReBadges();
-            };
-            return makePaste(`reJson${num}Box`, () => window.saveReJsonFromBox(num, false), `reBadge${num}Saved`, onClear)();
-          };
-        }
-      };
-
-      if (document.readyState === 'complete') {
-        install();
-      } else {
-        window.addEventListener('load', install);
-      }
-    })();
-
-<!-- [/BLOCK:35B_JS_CLIPBOARD_AUTOPASTE_FIX] -->
 
 <!-- [BLOCK:36_JS_COPY_EXAM_STUDIO_AND_RUNTIME] -->
     // =========================================================================
