@@ -11161,142 +11161,34 @@ SEARCH:
       }
     }
 
-    function openQuickPasteFallbackModal(targetTextareaEl, options = {}) {
-      const {
-        clearFirst = true,
-        onClear = null,
-        onAfterText = null
-      } = options;
-
-      let modal = document.getElementById('quickPasteFallbackModal');
-      if (!modal) {
-        modal = document.createElement('div');
-        modal.id = 'quickPasteFallbackModal';
-        modal.className = 'hidden fixed inset-0 bg-[#2b2621]/70 backdrop-blur-xs z-[9700] flex items-center justify-center p-3 sm:p-5';
-        modal.innerHTML = `
-          <div class="bg-[#fcfbf9] rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden border-2 border-[#bc6c25] flex flex-col">
-            <div class="p-3.5 sm:p-4 border-b border-[#eee8dc] bg-[#fdf3e7] flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-xl">📋</span>
-                <div>
-                  <h3 class="font-black text-sm sm:text-base text-[#874404]">วางข้อความ / รหัส JSON</h3>
-                  <p class="text-[11px] text-[#783902]">เบราว์เซอร์จำกัดการอ่านคลิปบอร์ดอัตโนมัติบนแพลตฟอร์มนี้</p>
-                </div>
-              </div>
-              <button type="button" id="qpFallbackCloseBtn" class="text-[#887a6a] hover:text-[#383127] text-2xl font-bold px-2 leading-none">✕</button>
-            </div>
-            <div class="p-4 space-y-3">
-              <div class="text-xs font-bold text-[#42392e] bg-[#f5f1e8] border border-[#ded5c5] rounded-xl p-2.5 leading-relaxed">
-                👆 กด <span class="bg-white px-1.5 py-0.5 rounded border border-[#cfc3af] font-mono">Ctrl+V</span> (หรือแตะค้างในช่องด้านล่างแล้วกด <b>"วาง"</b>) ระบบจะนำเข้าและบันทึกให้อัตโนมัติทันที
-              </div>
-              <div id="qpExistingBoxWrap" class="hidden p-2.5 rounded-xl bg-[#eef2e6] border border-[#a3b18a] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span id="qpExistingInfo" class="font-bold text-[#283618]"></span>
-                <button type="button" id="qpUseExistingBtn" class="bg-[#606c38] hover:bg-[#4d572d] text-[#fefae0] font-black px-3 py-1.5 rounded-xl text-xs shadow-2xs transition">✅ ใช้ข้อความเดิมในช่องบันทึกเลย</button>
-              </div>
-              <textarea id="quickPasteFallbackInput" rows="7" placeholder="👆 แตะค้างที่นี่แล้วกด 'วาง' หรือกด Ctrl+V / Cmd+V ระบบจะบันทึกให้อัตโนมัติ..."
-                        style="user-select: text !important; -webkit-user-select: text !important; -webkit-touch-callout: default !important;"
-                        class="w-full border-2 border-[#bc6c25] rounded-2xl p-3 text-xs font-mono bg-white text-[#353028] focus:outline-none focus:ring-2 focus:ring-[#bc6c25]"></textarea>
-            </div>
-            <div class="p-3.5 bg-[#f5f1e8] border-t border-[#eee8dc] flex flex-wrap items-center justify-end gap-2">
-              <button type="button" id="qpFallbackCancelBtn" class="bg-white hover:bg-[#f4f1ea] text-[#5c5042] border border-[#cfc3af] font-bold px-4 py-2 rounded-xl text-xs transition">ยกเลิก</button>
-              <button type="button" id="qpFallbackConfirmBtn" class="bg-[#606c38] hover:bg-[#4d572d] text-[#fefae0] font-black px-5 py-2 rounded-xl text-xs shadow-xs transition">✅ บันทึกข้อความที่วาง</button>
-            </div>
-          </div>
-        `;
-        document.body.appendChild(modal);
-      }
-
-      const modalInput = document.getElementById('quickPasteFallbackInput');
-      const existingWrap = document.getElementById('qpExistingBoxWrap');
-      const existingInfo = document.getElementById('qpExistingInfo');
-      const useExistingBtn = document.getElementById('qpUseExistingBtn');
-      const confirmBtn = document.getElementById('qpFallbackConfirmBtn');
-      const cancelBtn = document.getElementById('qpFallbackCancelBtn');
-      const closeBtn = document.getElementById('qpFallbackCloseBtn');
-
-      modalInput.value = "";
-      let committed = false;
-
-      const closeModal = () => {
-        modal.classList.add('hidden');
-        modalInput.onpaste = null;
-        modalInput.oninput = null;
-        modal.onclick = null;
-        if (targetTextareaEl) targetTextareaEl.classList.remove('paste-target-highlight');
-      };
-
-      const commitText = (rawVal, useExistingOnly = false) => {
-        if (committed) return;
-        const txt = String(rawVal ?? "");
-        if (!txt.trim()) {
-          if (typeof showToast === 'function') showToast("⚠️ กรุณาวางข้อความในช่องก่อนกดบันทึกครับ");
-          modalInput.focus();
-          return;
-        }
-        committed = true;
-        closeModal();
-        if (!useExistingOnly && targetTextareaEl) {
-          if (clearFirst) {
-            targetTextareaEl.value = "";
-            if (typeof onClear === 'function') onClear();
-          }
-          targetTextareaEl.value = txt;
-        }
-        if (typeof onAfterText === 'function') onAfterText(txt);
-      };
-
-      const existingVal = targetTextareaEl ? (targetTextareaEl.value || "").trim() : "";
-      if (existingVal) {
-        existingWrap.classList.remove('hidden');
-        existingInfo.innerText = `💡 มีข้อความในช่องเดิมแล้ว (${existingVal.length} ตัวอักษร)`;
-        useExistingBtn.onclick = () => commitText(targetTextareaEl.value, true);
-      } else {
-        existingWrap.classList.add('hidden');
-        useExistingBtn.onclick = null;
-      }
-
-      modalInput.onpaste = (ev) => {
-        const direct = ev.clipboardData ? ev.clipboardData.getData('text') : "";
-        setTimeout(() => {
-          const val = (direct && direct.trim()) ? direct : modalInput.value;
-          if (val && val.trim()) commitText(val, false);
-        }, 15);
-      };
-
-      modalInput.oninput = () => {
-        if (modalInput.value && modalInput.value.trim()) {
-          setTimeout(() => {
-            if (!committed && modalInput.value.trim()) commitText(modalInput.value, false);
-          }, 30);
-        }
-      };
-
-      confirmBtn.onclick = () => commitText(modalInput.value, false);
-      cancelBtn.onclick = closeModal;
-      closeBtn.onclick = closeModal;
-      modal.onclick = (ev) => {
-        if (ev.target === modal) closeModal();
-      };
-
-      modal.classList.remove('hidden');
-      try {
-        modalInput.focus();
-        setTimeout(() => { try { modalInput.focus(); } catch (_) {} }, 40);
-      } catch (_) {}
-    }
-
     async function smartPasteIntoTextarea(textareaEl, options = {}) {
       if (!textareaEl) return;
       const {
         clearFirst = true,
         onClear = null,
         onAfterText = null,
-        alreadyTriedClipboard = false,
-        emptyClipboardMsg = "⚠️ คลิปบอร์ดว่างเปล่า กรุณาก๊อปปี้ข้อความก่อนกดวาง"
+        emptyClipboardMsg = "⚠️ คลิปบอร์ดว่างเปล่า กรุณาก๊อปปี้ข้อความก่อนกดวาง",
+        manualPasteToast = "📋 แตะค้างที่ช่องข้อความแล้วกด 'วาง' (หรือ Ctrl+V) ระบบจะบันทึกให้อัตโนมัติ"
       } = options;
 
-      // 1. เรียกอ่านคลิปบอร์ดทันทีเป็นคำสั่งแรกสุด (รักษา User Gesture สำหรับ GitHub Pages / Safari / Chrome)
-      if (!alreadyTriedClipboard && navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+      const prevValue = textareaEl.value || "";
+
+      try {
+        textareaEl.focus();
+        textareaEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (_) {}
+
+      const finalizeText = (txt) => {
+        textareaEl.classList.remove('paste-target-highlight');
+        if (textareaEl.dataset.origPlaceholder !== undefined) {
+          textareaEl.placeholder = textareaEl.dataset.origPlaceholder;
+        }
+        delete textareaEl.dataset.waitingManualPaste;
+        if (typeof onAfterText === 'function') onAfterText(txt);
+      };
+
+      // 1. ลองอ่านผ่าน Clipboard API ก่อน (ถ้าเบราว์เซอร์อนุญาต)
+      if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
         try {
           const clipText = await navigator.clipboard.readText();
           if (clipText && clipText.trim()) {
@@ -11305,28 +11197,94 @@ SEARCH:
               if (typeof onClear === 'function') onClear();
             }
             textareaEl.value = clipText;
-            textareaEl.classList.remove('paste-target-highlight');
-            if (typeof onAfterText === 'function') onAfterText(clipText);
-            return;
-          }
-          if (textareaEl.value && textareaEl.value.trim()) {
-            if (typeof showToast === 'function') showToast("⚠️ คลิปบอร์ดว่างเปล่า (ยังคงข้อความเดิมในช่องไว้)");
+            finalizeText(clipText);
             return;
           }
           if (typeof showToast === 'function') showToast(emptyClipboardMsg);
           return;
         } catch (_) {
-          // ถูกจำกัดสิทธิ์ -> เปิด Quick Paste Fallback Modal กลางหน้าจอทันที
+          // ถูกปฏิเสธสิทธิ์ (เช่น Read permission denied บน GitHub Pages / Android) -> ไปขั้นตอน Fallback แบบไม่เด้ง alert
         }
       }
 
-      // 2. Fallback Modal กลางหน้าจอ (ไม่ต้องพึ่ง Toast เล็กๆ และไม่ล้างข้อความเดิมก่อนวางจริง)
-      openQuickPasteFallbackModal(textareaEl, { clearFirst, onClear, onAfterText });
+      // 2. ลอง execCommand('paste') แบบเงียบ
+      if (clearFirst) {
+        textareaEl.value = "";
+      }
+      try {
+        document.execCommand('paste');
+      } catch (_) {}
+      if (textareaEl.value && textareaEl.value.trim()) {
+        if (clearFirst && typeof onClear === 'function') onClear();
+        finalizeText(textareaEl.value);
+        return;
+      }
+
+      // คืนค่าเดิมแล้วเลือกข้อความทั้งหมดไว้ (ถ้ามี) เพื่อไม่ให้ทำลายสิ่งที่ผู้ใช้เพิ่งแปะค้างไว้ แต่พร้อมให้ Ctrl+V ทับทันที
+      if (prevValue.trim()) {
+        textareaEl.value = prevValue;
+        try { textareaEl.select(); } catch (_) {}
+      } else if (clearFirst && typeof onClear === 'function') {
+        onClear();
+      }
+
+      // 3. Fallback: โฟกัสและไฮไลต์ช่อง รอผู้ใช้กด Ctrl+V หรือแตะค้าง -> วาง (ไม่มี alert ขวาง!)
+      if (textareaEl.dataset.origPlaceholder === undefined) {
+        textareaEl.dataset.origPlaceholder = textareaEl.placeholder || "";
+      }
+      textareaEl.classList.add('paste-target-highlight');
+      textareaEl.placeholder = "👆 แตะค้างที่ช่องนี้แล้วกด 'วาง' (หรือกด Ctrl+V) ระบบจะบันทึกให้อัตโนมัติทันที";
+      textareaEl.dataset.waitingManualPaste = "true";
+
+      if (textareaEl.__pendingPasteAbort) {
+        try { textareaEl.__pendingPasteAbort.abort(); } catch (_) {}
+      }
+      const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      textareaEl.__pendingPasteAbort = ac;
+
+      let handled = false;
+      const handleManualArrival = (txtFromClipboardEvent = null) => {
+        if (handled) return;
+        const val = (txtFromClipboardEvent && txtFromClipboardEvent.trim()) ? txtFromClipboardEvent : textareaEl.value;
+        if (!val || !val.trim()) return;
+        handled = true;
+        if (ac) {
+          try { ac.abort(); } catch (_) {}
+        }
+        if (textareaEl.value !== val) textareaEl.value = val;
+        finalizeText(val);
+      };
+
+      const listenerOpts = ac ? { signal: ac.signal } : false;
+      textareaEl.addEventListener('paste', (ev) => {
+        const direct = ev.clipboardData ? ev.clipboardData.getData('text') : "";
+        setTimeout(() => handleManualArrival(direct), 15);
+      }, listenerOpts);
+
+      textareaEl.addEventListener('input', () => {
+        if (textareaEl.dataset.waitingManualPaste === "true" && textareaEl.value.trim()) {
+          setTimeout(() => handleManualArrival(null), 15);
+        }
+      }, listenerOpts);
+
+      setTimeout(() => {
+        if (!handled && textareaEl.dataset.waitingManualPaste === "true") {
+          textareaEl.classList.remove('paste-target-highlight');
+          if (textareaEl.dataset.origPlaceholder !== undefined) {
+            textareaEl.placeholder = textareaEl.dataset.origPlaceholder;
+          }
+          delete textareaEl.dataset.waitingManualPaste;
+          if (ac) {
+            try { ac.abort(); } catch (_) {}
+          }
+        }
+      }, 15000);
+
+      if (typeof showToast === 'function') showToast(manualPasteToast);
     }
 
     window.safeCopyToClipboard = safeCopyToClipboard;
     window.smartPasteIntoTextarea = smartPasteIntoTextarea;
-    window.openQuickPasteFallbackModal = openQuickPasteFallbackModal;
 
     // =========================================================================
     // หมวดที่ 3: เจนจากแบบฝึกหัด (วิชาอ่าน: บทความความรู้ + แบบฝึกประกบ + แบบฝึกจริงจากรูป)
@@ -11644,6 +11602,7 @@ SEARCH:
       if (typeof cleanAiThinkingNotes === 'function') {
         s = cleanAiThinkingNotes(s);
       }
+      // หากเป็นสายสมการ เช่น "7 \times 5 = 35" ให้ดึงเฉพาะค่าหลังเครื่องหมาย "=" ตัวสุดท้าย
       if (s.includes('=') && !/[,\n]/.test(s)) {
         const parts = s.split('=');
         const tail = parts[parts.length - 1].trim();
@@ -11654,6 +11613,7 @@ SEARCH:
 
     function reDetectAnswerMismatchLocal(item) {
       if (!item || item.correct === undefined || item.correct === null || String(item.correct).trim() === "" || !Array.isArray(item.wrong) || item.wrong.length === 0) return null;
+
       let expRaw = "";
       if (Array.isArray(item.full_solution)) {
         expRaw = item.full_solution.map(st => [
@@ -11726,9 +11686,11 @@ SEARCH:
         };
       }
 
+      // กรณีคำตอบสุดท้ายในวิธีทำ (เช่น "35") ไม่อยู่ในตัวเลือก wrong เลย (เช่น เฉลยเป็น "110" และ wrong ไม่มี "35")
       const conciseSuggested = reExtractConciseRhsAnswer(lastCandidateRaw);
       const normConcise = reNormalizeCompareAnswer(conciseSuggested);
       if (conciseSuggested && normConcise && conciseSuggested.length <= 45 && !reDoesAnswerMatchConclusion(normCorrect, normConcise)) {
+        // ตรวจสอบว่าดูเป็นคำตอบสั้นๆ (มีตัวเลข/สัญลักษณ์คณิต หรือข้อความกระชับ ≤ 25 ตัวอักษร) เพื่อลดการเตือนผิดพลาด
         const looksLikeValue = /[\d$=+×÷\/√^]|^[a-zA-Zก-๙\s\-]{1,25}$/.test(conciseSuggested);
         if (looksLikeValue) {
           return {
@@ -11762,10 +11724,11 @@ SEARCH:
             const oldCorrect = item.correct;
             item.correct = item.wrong[mismatch.wrongIndex];
             item.wrong[mismatch.wrongIndex] = oldCorrect;
+            item.choices = shuffleChoicesArray([item.correct, ...item.wrong]);
           } else {
             item.correct = mismatch.suggestedAnswer;
+            item.choices = shuffleChoicesArray([item.correct, ...item.wrong]);
           }
-          item.choices = shuffleChoicesArray([item.correct, ...item.wrong]);
           item.correctIndex = item.choices.indexOf(item.correct);
           delete item._answerMismatch;
           return true;
@@ -12039,16 +12002,101 @@ SEARCH:
               '[กฎเหล็กความถูกต้องของเฉลย & JSON]:\n- **เฉลยต้องตรงกับคำอธิบาย 100% (สำคัญมาก)**: ให้เรียบเรียงวิธีคิดและข้อสรุปคำตอบสุดท้ายในช่อง "exp" ให้เสร็จสมบูรณ์ก่อน แล้วจึงนำคำตอบสุดท้ายที่ถูกต้องตรงตาม "exp" มาใส่ในช่อง "correct" เสมอ ห้ามใส่คำตอบที่ขัดแย้งกับคำอธิบายและห้ามเขียนหมายเหตุแก้ความคลาดเคลื่อนใน "exp"\n- ตอบเป็น JSON Array ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น ห้ามมีข้อความเกริ่นนำ คอมเมนต์ หรือ comma เกินท้ายรายการ ห้ามขึ้นบรรทัดใหม่ดิบๆ กลางสตริง (ใช้ \\n เท่านั้น) ห้ามใช้ " ซ้อนโดยไม่ escape และค่า "correct"/"wrong" ต้องเป็น String เสมอ (แม้เป็นเลข 0 ให้เขียน "0")\n\n**ตอบกลับเป็น JSON Array ดิบเท่านั้น**:'
             );
           }
+          // ย้าย "exp" ขึ้นก่อน "correct" ในตัวอย่าง JSON ของโหมด 1 เพื่อลดการเดาคำตอบก่อนคำนวณ
+          if (DEFAULT_PROMPT_TEMPLATES[k] && DEFAULT_PROMPT_TEMPLATES[k].includes('"correct":') && DEFAULT_PROMPT_TEMPLATES[k].includes('"exp":')) {
+            DEFAULT_PROMPT_TEMPLATES[k] = DEFAULT_PROMPT_TEMPLATES[k]
+              .replace(
+                /("correct":\s*"คำตอบที่ถูกต้อง",\s*\n\s*"wrong":\s*\[[^\]]*\],\s*\n\s*)("exp":\s*"[^"]*")/,
+                '$2,\n    $1'.replace(/,\s*$/, '')
+              )
+              .replace(
+                /("correct":\s*"671\.04 บาท",\s*\n\s*"wrong":\s*\[[^\]]*\],\s*\n\s*)("exp":\s*"[^"]*")/,
+                '$2,\n    $1'.replace(/,\s*$/, '')
+              );
+          }
         });
       }
 
       if (typeof EP_PROMPT_TEMPLATES !== 'undefined') {
-        ['round1', 'round2', 'similar'].forEach(k => {
-          if (EP_PROMPT_TEMPLATES[k] && !EP_PROMPT_TEMPLATES[k].includes('เฉลยต้องตรงกับคำอธิบาย 100%')) {
-            EP_PROMPT_TEMPLATES[k] = EP_PROMPT_TEMPLATES[k].replace(
-              '**ตอบกลับเป็น JSON Object ดิบเท่านั้น',
-              '[กฎเหล็กความถูกต้องของเฉลย & JSON]:\n- **เฉลยต้องตรงกับคำอธิบาย 100% (สำคัญมาก)**: ให้คำนวณและสรุปผลลัพธ์สุดท้ายในคำอธิบาย ("full_solution" / "exp") ให้เสร็จก่อน แล้วจึงตั้งค่า "correct" ให้ตรงกับผลลัพธ์สุดท้ายนั้นทุกประการ ห้ามขัดแย้งกันเด็ดขาด\n- ตอบเป็น JSON Object ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น ห้ามมีข้อความเกริ่นนำ คอมเมนต์ หรือ comma เกินท้ายรายการ ห้ามขึ้นบรรทัดใหม่ดิบๆ กลางสตริง (ใช้ \\n เท่านั้น) ห้ามใช้ " ซ้อนโดยไม่ escape สัญลักษณ์ LaTeX ต้อง escape backslash เป็น \\\\ และค่า "correct"/"wrong" ต้องเป็น String เสมอ (แม้เป็นเลข 0 ให้เขียน "0")\n\n**ตอบกลับเป็น JSON Object ดิบเท่านั้น'
+        if (EP_PROMPT_TEMPLATES.round1 && !EP_PROMPT_TEMPLATES.round1.includes('ห้ามใช้ $$...$$')) {
+          EP_PROMPT_TEMPLATES.round1 = EP_PROMPT_TEMPLATES.round1
+            .replace(
+              '1. คัดลอกและเรียบเรียงโจทย์จากข้อสอบในรูปให้ครบถ้วนสมบูรณ์ (หากมีรูปภาพประกอบ ให้เขียนอ้างอิงภาพโจทย์ได้อย่างเป็นธรรมชาติ)',
+              '1. คัดลอกและเรียบเรียงโจทย์จากข้อสอบในรูปให้ครบถ้วนสมบูรณ์ **บังคับคัดลอกสมการ นิพจน์ และเงื่อนไขทุกบรรทัดลงในช่อง "q" ให้ครบ 100%** ใช้คณิตแบบ inline `$...$` เท่านั้น **ห้ามใช้ `$$...$$`** และห้ามเว้นบรรทัดสมการหายไปเด็ดขาด'
+            )
+            .replace(
+              '- **คอลัมน์กลาง ("center_main")**: คือ **ขั้นตอนหลักของการทำโจทย์จริงข้อนี้** (วิเคราะห์คำนวณตรงตามโจทย์จริงทีละส่วนอย่างกระชับและถูกต้องสมบูรณ์ ไม่เขียนข้อความทวนความผิดพลาดหรือคิดดังของตัวเอง เช่น "แต่เดี๋ยวก่อน!" หรือ "หมายเหตุการตรวจสอบซ้ำ:")',
+              '- **คอลัมน์กลาง ("center_main")**: คือ **ขั้นตอนหลักของการทำโจทย์จริงข้อนี้** (วิเคราะห์คำนวณตรงตามโจทย์จริงทีละส่วนอย่างกระชับและถูกต้องสมบูรณ์ **ห้ามเขียนข้อความคิดดังหรือลังเลเช่น "... เดี๋ยวก่อน!", "แต่เดี๋ยวก่อน!", หรือ "หมายเหตุการตรวจสอบซ้ำ:" ลงใน JSON โดยเด็ดขาด**)'
+            )
+            .replace(
+              '   - **คอลัมน์ขวา ("right_tutor")**: คือ **โหมดติวเตอร์วิเคราะห์ขั้นตอนนั้นของคอลัมน์กลาง** ต้องวิเคราะห์ครบทั้ง 5 หัวข้อนี้เสมอ:',
+              '   - **คอลัมน์ขวา ("right_tutor")**: คือ **โหมดติวเตอร์วิเคราะห์ขั้นตอนนั้นของคอลัมน์กลาง** (ต้องมีครบทุกขั้นตอน ห้ามตกหล่นในขั้นตอนสุดท้าย) ต้องวิเคราะห์ครบทั้ง 5 หัวข้อนี้เสมอ:'
+            )
+            .replace(
+              '**ตอบกลับเป็น JSON Object ดิบเท่านั้น (ห้ามใส่ markdown หรือคำอธิบายอื่น)**:',
+              '[กฎเหล็กความถูกต้องของเฉลย & JSON]:\n- **คิดคำตอบใน "full_solution" ให้เสร็จสมบูรณ์ก่อนแล้วจึงตั้งค่า "correct" และ "wrong" ให้ตรง 100% (สำคัญมาก)**: ห้ามเดาคำตอบไว้ก่อนคำนวณ และคำตอบสุดท้ายที่คำนวณได้ในขั้นตอนสุดท้ายของ "full_solution" ต้องตรงกับช่อง "correct" ทุกประการ\n- **ห้ามขึ้นบรรทัดใหม่ดิบๆ กลางสตริง JSON** (ต้องใช้ `\\n` เท่านั้น), ห้ามมี comma เกินท้ายรายการ, สัญลักษณ์ LaTeX ต้อง escape backslash เป็น `\\\\` และค่า `"correct"` / `"wrong"` ต้องเป็น String เสมอ (แม้เป็นเลข `0` ให้เขียน `"0"`)\n\n**ตอบกลับเป็น JSON Object ดิบเท่านั้น (ห้ามใส่ markdown หรือคำอธิบายอื่น)**:'
+            )
+            .replace(
+              `"title": "ชื่อสั้นๆ ของโจทย์ข้อนี้",
+  "q": "ข้อความโจทย์ฉบับสมบูรณ์...",
+  "correct": "คำตอบที่ถูกต้อง",
+  "wrong": [
+    "ตัวเลือกผิดที่ 1",
+    "ตัวเลือกผิดที่ 2",
+    "ตัวเลือกผิดที่ 3",
+    "ตัวเลือกผิดที่ 4",
+    "ตัวเลือกผิดที่ 5"
+  ],
+  "full_solution": [`,
+              `"title": "ชื่อสั้นๆ ของโจทย์ข้อนี้",
+  "q": "ข้อความโจทย์ฉบับสมบูรณ์ (มีสมการครบทุกบรรทัด ไม่เว้นว่าง)...",
+  "full_solution": [`
+            )
+            .replace(
+              `    }
+  ]
+}`,
+              `    }
+  ],
+  "correct": "คำตอบที่ถูกต้อง (ต้องตรงกับผลลัพธ์สุดท้ายใน full_solution 100%)",
+  "wrong": [
+    "ตัวเลือกผิดที่ 1",
+    "ตัวเลือกผิดที่ 2",
+    "ตัวเลือกผิดที่ 3",
+    "ตัวเลือกผิดที่ 4",
+    "ตัวเลือกผิดที่ 5"
+  ]
+}`
             );
+        }
+
+        ['round2', 'similar'].forEach(k => {
+          if (EP_PROMPT_TEMPLATES[k] && !EP_PROMPT_TEMPLATES[k].includes('เฉลยต้องตรงกับคำอธิบาย 100%')) {
+            EP_PROMPT_TEMPLATES[k] = EP_PROMPT_TEMPLATES[k]
+              .replace(
+                '**ตอบกลับเป็น JSON Object ดิบเท่านั้น',
+                '[กฎเหล็กความถูกต้องของเฉลย & JSON]:\n- **เฉลยต้องตรงกับคำอธิบาย 100% (สำคัญมาก)**: ให้คำนวณและสรุปผลลัพธ์สุดท้ายในคำอธิบาย ("exp") ให้เสร็จก่อน แล้วจึงตั้งค่า "correct" ให้ตรงกับผลลัพธ์สุดท้ายนั้นทุกประการ ห้ามขัดแย้งกันและห้ามใส่ข้อความคิดดังอย่าง "เดี๋ยวก่อน!" เด็ดขาด\n- ตอบเป็น JSON Object ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น ห้ามมีข้อความเกริ่นนำ คอมเมนต์ หรือ comma เกินท้ายรายการ ห้ามขึ้นบรรทัดใหม่ดิบๆ กลางสตริง (ใช้ \\n เท่านั้น) ห้ามใช้ " ซ้อนโดยไม่ escape สัญลักษณ์ LaTeX ต้อง escape backslash เป็น \\\\ และค่า "correct"/"wrong" ต้องเป็น String เสมอ (แม้เป็นเลข 0 ให้เขียน "0")\n\n**ตอบกลับเป็น JSON Object ดิบเท่านั้น'
+              )
+              .replace(
+                `"q": "โจทย์ใหม่ที่แปลงตัวเลข/สถานการณ์ขึ้นมา (ไม่ซ้ำโจทย์จริง) ข้อที่ 1...",
+          "correct": "คำตอบที่ถูก",
+          "wrong": ["ตัวเลือกผิด 1", "ตัวเลือกผิด 2", "ตัวเลือกผิด 3"],
+          "exp": "คำอธิบายวิธีคิดทีละขั้นครบทุกขั้นตอน"`,
+                `"q": "โจทย์ใหม่ที่แปลงตัวเลข/สถานการณ์ขึ้นมา (ไม่ซ้ำโจทย์จริง) ข้อที่ 1...",
+          "exp": "คำอธิบายวิธีคิดทีละขั้นครบทุกขั้นตอน",
+          "correct": "คำตอบที่ถูก (ต้องตรงกับ exp 100%)",
+          "wrong": ["ตัวเลือกผิด 1", "ตัวเลือกผิด 2", "ตัวเลือกผิด 3"]`
+              )
+              .replace(
+                `"q": "โจทย์เสมือนในรูปข้อที่ 1 (โครงสร้างคล้ายโจทย์จริงในรูปทุกประการ แต่เปลี่ยนตัวเลขใหม่)...",
+      "correct": "คำตอบที่ถูกต้อง",
+      "wrong": ["ตัวเลือกผิด 1", "ตัวเลือกผิด 2", "ตัวเลือกผิด 3"],
+      "exp": "วิธีทำละเอียดทีละขั้นตอน..."`,
+                `"q": "โจทย์เสมือนในรูปข้อที่ 1 (โครงสร้างคล้ายโจทย์จริงในรูปทุกประการ แต่เปลี่ยนตัวเลขใหม่)...",
+      "exp": "วิธีทำละเอียดทีละขั้นตอน...",
+      "correct": "คำตอบที่ถูกต้อง (ต้องตรงกับ exp 100%)",
+      "wrong": ["ตัวเลือกผิด 1", "ตัวเลือกผิด 2", "ตัวเลือกผิด 3"]`
+              );
           }
         });
       }
@@ -13625,6 +13673,7 @@ SEARCH:
         }
       }
 
+      // ซิงก์ผลกลับไปยัง allPracticeRef / allRealRef เพื่อให้สรุปผลปลายทางครบถ้วน
       const refList = isPractice ? reRuntime.allPracticeRef : reRuntime.allRealRef;
       const refItem = refList[currentQ._monitorIdx];
       if (refItem && refItem !== currentQ) {
@@ -15828,9 +15877,9 @@ SEARCH:
   "questions": [
     {
       "q": "ข้อความโจทย์ข้อที่ 1...",
-      "correct": "คำตอบที่ถูกต้อง",
-      "wrong": ["ตัวเลือกผิด 1", "ตัวเลือกผิด 2", "ตัวเลือกผิด 3"],
       "exp": "วิธีทำละเอียดในระบบ...\\nสรุปคำตอบ...",
+      "correct": "คำตอบที่ถูกต้อง (ต้องตรงกับ exp 100%)",
+      "wrong": ["ตัวเลือกผิด 1", "ตัวเลือกผิด 2", "ตัวเลือกผิด 3"],
       "requires_image": false,
       "origin_image_index": 1,
       "origin_page": 1,
@@ -15855,7 +15904,7 @@ SEARCH:
 
 [คำสั่งสำหรับรอบนี้]:
 1. เริ่มคัดลอกต่อจากจุดที่ค้างไว้ทันที (ห้ามคัดลอกข้อที่ทำไปแล้วซ้ำอีก)
-2. ระบุ "requires_image", "origin_image_index", "origin_page", "origin_label", "has_answer_image", "answer_image_index", "answer_page", "answer_label", "q", "correct", "wrong", "exp" ตามรูปแบบเดิมทุกประการ
+2. ระบุ "requires_image", "origin_image_index", "origin_page", "origin_label", "has_answer_image", "answer_image_index", "answer_page", "answer_label", "q", "exp", "correct", "wrong" ตามรูปแบบเดิมทุกประการ
 3. หากรอบนี้คัดลอกจนถึงข้อสุดท้ายของรูปทั้งหมดแล้ว ให้ตั้ง "batch_status.has_more": false แต่หากยังไม่หมด ให้ตั้ง "batch_status.has_more": true พร้อมระบุพิกัดเริ่มต่อในรอบถัดไป
 4. ตอบเป็น JSON Object ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น Escape backslash ใน LaTeX เป็น \\\\ ห้ามขึ้นบรรทัดใหม่ดิบกลางสตริง ห้ามมี comma เกินท้าย และค่า "correct"/"wrong" ต้องเป็น String เสมอ
 
@@ -15872,9 +15921,9 @@ SEARCH:
   "questions": [
     {
       "q": "ข้อความโจทย์ข้อถัดไป...",
-      "correct": "คำตอบที่ถูกต้อง",
-      "wrong": ["ตัวเลือกผิด 1", "ตัวเลือกผิด 2", "ตัวเลือกผิด 3"],
       "exp": "วิธีทำละเอียดในระบบ...",
+      "correct": "คำตอบที่ถูกต้อง (ต้องตรงกับ exp 100%)",
+      "wrong": ["ตัวเลือกผิด 1", "ตัวเลือกผิด 2", "ตัวเลือกผิด 3"],
       "requires_image": true,
       "origin_image_index": 2,
       "origin_page": 2,
@@ -16034,7 +16083,10 @@ SEARCH:
             continue;
           }
           if (next === 'n') {
-            if (latexFollowsN.test(src.slice(i + 2))) {
+            const prevCh = i > 0 ? src[i - 1] : '';
+            const afterN = src.slice(i + 2);
+            const isThaiBreak = /[\u0E00-\u0E7F]/.test(prevCh) && /^(?:u|e|i)\b/.test(afterN);
+            if (!isThaiBreak && latexFollowsN.test(afterN)) {
               out += '\\\\';
             } else {
               out += '\\n';
@@ -16102,7 +16154,6 @@ SEARCH:
       const trimmed = raw.trim();
       const candidates = [];
 
-      // 1. ดึงข้อความจาก Code Fence ```json ... ``` (แม้มีคำเกริ่นนำ/สรุปนอกกรอบ)
       const fenceRegex = /```(?:json)?\s*([\s\S]*?)```/gi;
       let fenceMatch;
       while ((fenceMatch = fenceRegex.exec(trimmed)) !== null) {
@@ -16110,11 +16161,9 @@ SEARCH:
         if (block) candidates.push(block);
       }
 
-      // 2. ข้อความที่ตัดกรอบหัว-ท้ายแบบเดิม
       const stripped = trimmed.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
       if (stripped) candidates.push(stripped);
 
-      // 3. สแกนหา JSON span ที่สมดุลจากทั้งข้อความ (ป้องกัน { } ในข้อความอธิบายท้าย/หน้าหลุดเข้ามา)
       const scanPool = [...candidates];
       scanPool.forEach(txt => {
         const firstObj = txt.indexOf('{');
@@ -16132,20 +16181,17 @@ SEARCH:
       let lastErr = null;
 
       for (const cand of uniqueCandidates) {
-        // ลอง parse ตรงๆ
         try {
           return JSON.parse(cand);
         } catch (e1) {
           lastErr = e1;
         }
-        // ลองซ่อม escape / newline / trailing comma / quote ด้วย state machine
         const sanitized = ceSanitizeJsonStringLiterals(cand);
         try {
           return JSON.parse(sanitized);
         } catch (e2) {
           lastErr = e2;
         }
-        // ลองซ่อม quote รายบรรทัดเพิ่ม
         try {
           return JSON.parse(ceLineQuoteFallbackRepair(sanitized));
         } catch (e3) {
@@ -16157,7 +16203,7 @@ SEARCH:
     }
 
     // =========================================================================
-    // ระบบคัดกรองสถานะรูปภาพโจทย์ / รูปเฉลย / ความจำเป็นต้องดูรูป (นำหน้า & ต่อท้ายคนละสี)
+    // ระบบคัดกรองสถานะรูปภาพโจทย์ / รูปเฉลย / ความจำเป็นต้องดูรูป
     // =========================================================================
     const CE_IMAGE_KEYWORD_REGEX = /(?:จากรูป|ดังรูป|ตามรูป|ในรูป|ภาพประกอบ|แผนภาพ|แผนภูมิ|กราฟ|วงจรดัง|วงจรต่อไปนี้|ตารางต่อไปนี้|ตารางด้าน|รูปต่อไปนี้|รูปด้านล่าง|รูปข้างต้น|figure|diagram|graph|table\s+below)/i;
 
@@ -16223,7 +16269,6 @@ SEARCH:
 
       const requiresImg = detectCeRequiresImage(q);
 
-      // ข้อความนำหน้าโจทย์ (Prefix) — สีตัวอักษรโทนน้ำเงิน/คราม/เทา (ต่างจากเนื้อโจทย์และต่อท้าย)
       let prefixLabel = "";
       let prefixColorClass = "text-[#1d4ed8]";
       const qImgDesc = hasOriginImg
@@ -16255,7 +16300,6 @@ SEARCH:
         prefixColorClass = "text-[#475569]";
       }
 
-      // ข้อความต่อท้ายโจทย์ (Suffix) — สีตัวอักษรแดงเข้ม (ต้องดูรูป) หรือเขียวอมฟ้า (ไม่ต้องดูรูป) แตกต่างจากนำหน้าชัดเจน
       let suffixText = "";
       let suffixColorClass = "";
       if (requiresImg) {
@@ -16272,18 +16316,9 @@ SEARCH:
       }
 
       return {
-        qNum,
-        originImgIdx,
-        answerImgIdx,
-        hasOriginImg,
-        hasOriginRef,
-        hasAnswerImg,
-        hasAnswerRef,
-        requiresImg,
-        prefixLabel,
-        prefixColorClass,
-        suffixText,
-        suffixColorClass
+        qNum, originImgIdx, answerImgIdx, hasOriginImg, hasOriginRef,
+        hasAnswerImg, hasAnswerRef, requiresImg, prefixLabel,
+        prefixColorClass, suffixText, suffixColorClass
       };
     }
 
@@ -16313,7 +16348,6 @@ SEARCH:
       const topic = (document.getElementById('ceTopicInput')?.value || "").trim() || "ข้อสอบคัดลอก";
       const extra = (document.getElementById('ceExtraInput')?.value || "").trim();
       const extraStr = extra ? `\nคำสั่งเสริม: ${extra}` : "";
-
       const promptBox = document.getElementById('cePromptBox');
       if (!promptBox) return;
 
@@ -16367,9 +16401,7 @@ SEARCH:
           statusTitle.innerText = `⏳ สถานะ: AI แจ้งว่ายังเหลือโจทย์! พร้อมส่ง Prompt รอบที่ ${bs.currentRound} (เจนต่ออัตโนมัติ)`;
           statusTitle.className = "font-black text-[#874404]";
         }
-        if (statusDetail) {
-          statusDetail.innerText = "ระบบอัปเดต Prompt ด้านล่างเป็น 'Prompt เจนต่อ' ให้อัตโนมัติแล้ว กดก๊อปปี้ส่งพร้อมรูปชุดเดิมแล้วนำ JSON รอบถัดไปมาวางต่อท้ายได้เลย";
-        }
+        if (statusDetail) statusDetail.innerText = "ระบบอัปเดต Prompt ด้านล่างเป็น 'Prompt เจนต่อ' ให้อัตโนมัติแล้ว กดก๊อปปี้ส่งพร้อมรูปชุดเดิมแล้วนำ JSON รอบถัดไปมาวางต่อท้ายได้เลย";
         if (metaBox) {
           metaBox.classList.remove('hidden');
           metaBox.innerHTML = `
@@ -16591,20 +16623,14 @@ SEARCH:
       }
       const correctTxt = rawCorrect !== undefined && rawCorrect !== null ? cleanAiArtifacts(String(rawCorrect)).trim() : "";
 
-      if (!qTxt) {
-        throw new Error(`ข้อที่ ${idNum}: ไม่พบข้อความคำถาม (ฟิลด์ "q")`);
-      }
-      if (!correctTxt) {
-        throw new Error(`ข้อที่ ${idNum}: ไม่พบคำตอบที่ถูกต้อง (ฟิลด์ "correct")`);
-      }
+      if (!qTxt) throw new Error(`ข้อที่ ${idNum}: ไม่พบข้อความคำถาม (ฟิลด์ "q")`);
+      if (!correctTxt) throw new Error(`ข้อที่ ${idNum}: ไม่พบคำตอบที่ถูกต้อง (ฟิลด์ "correct")`);
 
       let wrongArr = [];
       if (Array.isArray(item.wrong)) {
         wrongArr = item.wrong.map(w => cleanAiArtifacts(String(w ?? "")).trim()).filter(Boolean);
       } else if (rawOptions) {
-        wrongArr = rawOptions
-          .map(w => cleanAiArtifacts(String(w ?? "")).trim())
-          .filter(w => w && w !== correctTxt);
+        wrongArr = rawOptions.map(w => cleanAiArtifacts(String(w ?? "")).trim()).filter(w => w && w !== correctTxt);
       }
       const choices = shuffleChoicesArray([correctTxt, ...wrongArr]);
       const oImgIdx = parseInt(item.origin_image_index ?? item.image_index ?? item.source_image_index, 10);
@@ -16706,12 +16732,12 @@ SEARCH:
         ceFormData.batchState.nextStartImage = bStatus.next_start_image ?? null;
         ceFormData.batchState.nextStartPage = bStatus.next_start_page ?? null;
         ceFormData.batchState.nextStartQuestion = bStatus.next_start_question ?? null;
-        ceFormData.batchState.coveredSummary = cleanAiArtifacts(bStatus.covered_summary || "");
-        ceFormData.batchState.continuationNote = cleanAiArtifacts(bStatus.continuation_note || "");
+        ceFormData.batchState.coveredSummary = cleanAiArtifacts(String(bStatus.covered_summary || ""));
+        ceFormData.batchState.continuationNote = cleanAiArtifacts(String(bStatus.continuation_note || ""));
       } else {
         ceFormData.batchState.hasMore = false;
         ceFormData.batchState.isCompleted = true;
-        ceFormData.batchState.coveredSummary = cleanAiArtifacts(bStatus?.covered_summary || "");
+        ceFormData.batchState.coveredSummary = cleanAiArtifacts(String(bStatus?.covered_summary || ""));
       }
 
       buildCopyExamPrompts();
@@ -16790,7 +16816,6 @@ SEARCH:
 
       let clipText = null;
       let clipboardError = null;
-
       if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
         try {
           clipText = await navigator.clipboard.readText();
@@ -16802,9 +16827,10 @@ SEARCH:
       }
 
       if (clipboardError) {
-        if (typeof smartPasteIntoTextarea === 'function') {
-          await smartPasteIntoTextarea(box, {
-            clearFirst: true,
+        if (typeof window.smartPasteIntoTextarea === 'function') {
+          await window.smartPasteIntoTextarea(box, {
+            clearFirst: !appendMode,
+            alreadyTriedClipboard: true,
             onAfterText: (txt) => runCeJsonImportWithFeedback(txt, appendMode)
           });
           return;
@@ -16815,6 +16841,10 @@ SEARCH:
       }
 
       if (!clipText || !clipText.trim()) {
+        if (box.value && box.value.trim()) {
+          runCeJsonImportWithFeedback(box.value, appendMode);
+          return;
+        }
         showToast("⚠️ คลิปบอร์ดว่างเปล่า กรุณาก๊อปปี้รหัส JSON ก่อนกดวาง");
         return;
       }
@@ -17194,13 +17224,11 @@ SEARCH:
     }
 
     function openCeOriginImageViewer(imgIdx, qNum = null) {
-      const qLabel = qNum ? `📄 รูปของโจทย์ ข้อ ${qNum}` : "📄 รูปของโจทย์";
-      openCeModalImageAtIndex(imgIdx, qLabel);
+      openCeModalImageAtIndex(imgIdx, qNum ? `📄 รูปของโจทย์ ข้อ ${qNum}` : "📄 รูปของโจทย์");
     }
 
     function openCeSolutionImageViewer(imgIdx, qNum = null) {
-      const qLabel = qNum ? `🖼️ รูปเฉลย ข้อ ${qNum}` : "🖼️ รูปเฉลย";
-      openCeModalImageAtIndex(imgIdx, qLabel);
+      openCeModalImageAtIndex(imgIdx, qNum ? `🖼️ รูปเฉลย ข้อ ${qNum}` : "🖼️ รูปเฉลย");
     }
 
     function renderCurrentCeQuestion() {
@@ -17242,10 +17270,7 @@ SEARCH:
         }
       }
 
-      const rendered = renderCeQuestionWithScreeningHtml(q, imgs, {
-        includeAnswerDetail: false,
-        clickableSuffix: true
-      });
+      const rendered = renderCeQuestionWithScreeningHtml(q, imgs, { includeAnswerDetail: false, clickableSuffix: true });
       const info = rendered.info;
 
       if (mediaBarEl) {
@@ -17635,7 +17660,6 @@ SEARCH:
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // --- Lightbox ขยายรูปในหน้า Inspector สำหรับ Mode 4 (รองรับ ceFormData.images โดยตรง) ---
     function openCeInspectorZoomModal(dataUrl, title) {
       if (!dataUrl) return;
       let modal = document.getElementById('ceInspectorZoomModal');
@@ -17681,20 +17705,12 @@ SEARCH:
       } else if (field === 'origin_image_index') {
         const n = parseInt(value, 10);
         q.origin_image_index = (!isNaN(n) && n > 0) ? n : null;
-        if (q.origin_image_index) {
-          q.origin_label = `รูปที่ ${q.origin_image_index}${q.origin_page ? ` / หน้า ${q.origin_page}` : ''}`;
-        } else {
-          q.origin_label = "";
-        }
+        q.origin_label = q.origin_image_index ? `รูปที่ ${q.origin_image_index}${q.origin_page ? ` / หน้า ${q.origin_page}` : ''}` : "";
       } else if (field === 'answer_image_index') {
         const n = parseInt(value, 10);
         q.answer_image_index = (!isNaN(n) && n > 0) ? n : null;
         q.has_answer_image = Boolean(q.answer_image_index);
-        if (q.answer_image_index) {
-          q.answer_label = `เฉลยอยู่รูปที่ ${q.answer_image_index}${q.answer_page ? ` / หน้า ${q.answer_page}` : ''}`;
-        } else {
-          q.answer_label = "";
-        }
+        q.answer_label = q.answer_image_index ? `เฉลยอยู่รูปที่ ${q.answer_image_index}${q.answer_page ? ` / หน้า ${q.answer_page}` : ''}` : "";
       }
 
       syncCeQuestionsToFormAndStorage();
@@ -17716,48 +17732,174 @@ SEARCH:
     }
 
     // =========================================================================
-    // HOOKS เชื่อมโหมด 4 & อัปเกรดระบบแยก Error คลิปบอร์ด/JSON ครบทุกโหมด
+    // HOOKS เชื่อมโหมด 4 + ระบบกดปุ่มวางบนแท็บเล็ต / GitHub Pages ครบทุกโหมด
     // =========================================================================
     (function installCopyExamAndSystemHooks() {
       if (window.__copyExamHooksInstalled) return;
       window.__copyExamHooksInstalled = true;
 
-      // 0. อัปเกรดตัวแปลง JSON กลางให้รองรับ LaTeX และโครงสร้างซับซ้อนทั้งโหมด 1, 2, 3 และ 4
-      if (typeof window.parseJsonFlexible === 'function' && !window.parseJsonFlexible.__patchedCe36) {
-        const origParseFlex = window.parseJsonFlexible;
-        const patchedParseFlex = function(raw) {
-          try {
-            return ceRobustJsonParse(raw, { expectArray: false });
-          } catch (robustErr) {
-            try {
-              return origParseFlex(raw);
-            } catch (_) {
-              throw robustErr;
+      // 0. ระบบ Quick Paste Modal & smartPasteIntoTextarea (เรียก readText เป็นคำสั่งแรกสุด รักษาสิทธิ์แท็บเล็ต)
+      const openQuickPasteModalCompat = (textareaEl, options = {}) => {
+        const { clearFirst = true, onClear = null, onAfterText = null } = options;
+        let modal = document.getElementById('quickPasteFallbackModal');
+        if (!modal) {
+          modal = document.createElement('div');
+          modal.id = 'quickPasteFallbackModal';
+          modal.className = 'hidden fixed inset-0 bg-[#2b2621]/70 backdrop-blur-xs z-[9700] flex items-center justify-center p-3 sm:p-5';
+          modal.innerHTML = `
+            <div class="bg-[#fcfbf9] rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden border-2 border-[#bc6c25] flex flex-col">
+              <div class="p-3.5 sm:p-4 border-b border-[#eee8dc] bg-[#fdf3e7] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xl">📋</span>
+                  <div>
+                    <h3 class="font-black text-sm sm:text-base text-[#874404]">วางข้อความ / รหัส JSON</h3>
+                    <p class="text-[11px] text-[#783902]">แตะค้างในช่องด้านล่างแล้วกด "วาง" (หรือ Ctrl+V)</p>
+                  </div>
+                </div>
+                <button type="button" id="qpFallbackCloseBtn" class="text-[#887a6a] hover:text-[#383127] text-2xl font-bold px-2 leading-none">✕</button>
+              </div>
+              <div class="p-4 space-y-3">
+                <div id="qpExistingBoxWrap" class="hidden p-2.5 rounded-xl bg-[#eef2e6] border border-[#a3b18a] flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span id="qpExistingInfo" class="font-bold text-[#283618]"></span>
+                  <button type="button" id="qpUseExistingBtn" class="bg-[#606c38] hover:bg-[#4d572d] text-[#fefae0] font-black px-3 py-1.5 rounded-xl text-xs">✅ ใช้ข้อความเดิมในช่องบันทึกเลย</button>
+                </div>
+                <textarea id="quickPasteFallbackInput" rows="7" placeholder="👆 แตะค้างที่นี่แล้วกด 'วาง' ระบบจะบันทึกให้อัตโนมัติทันที..."
+                          style="user-select: text !important; -webkit-user-select: text !important; -webkit-touch-callout: default !important;"
+                          class="w-full border-2 border-[#bc6c25] rounded-2xl p-3 text-xs font-mono bg-white text-[#353028] focus:outline-none focus:ring-2 focus:ring-[#bc6c25]"></textarea>
+              </div>
+              <div class="p-3.5 bg-[#f5f1e8] border-t border-[#eee8dc] flex flex-wrap items-center justify-end gap-2">
+                <button type="button" id="qpFallbackCancelBtn" class="bg-white hover:bg-[#f4f1ea] text-[#5c5042] border border-[#cfc3af] font-bold px-4 py-2 rounded-xl text-xs">ยกเลิก</button>
+                <button type="button" id="qpFallbackConfirmBtn" class="bg-[#606c38] hover:bg-[#4d572d] text-[#fefae0] font-black px-5 py-2 rounded-xl text-xs">✅ บันทึกข้อความที่วาง</button>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(modal);
+        }
+
+        const modalInput = document.getElementById('quickPasteFallbackInput');
+        const existingWrap = document.getElementById('qpExistingBoxWrap');
+        const existingInfo = document.getElementById('qpExistingInfo');
+        const useExistingBtn = document.getElementById('qpUseExistingBtn');
+        const confirmBtn = document.getElementById('qpFallbackConfirmBtn');
+        const cancelBtn = document.getElementById('qpFallbackCancelBtn');
+        const closeBtn = document.getElementById('qpFallbackCloseBtn');
+
+        modalInput.value = "";
+        let committed = false;
+
+        const closeModal = () => {
+          modal.classList.add('hidden');
+          modalInput.onpaste = null;
+          modalInput.oninput = null;
+          modal.onclick = null;
+          if (textareaEl) textareaEl.classList.remove('paste-target-highlight');
+        };
+
+        const commitText = (rawVal, useExistingOnly = false) => {
+          if (committed) return;
+          const txt = String(rawVal ?? "");
+          if (!txt.trim()) {
+            if (typeof showToast === 'function') showToast("⚠️ กรุณาวางข้อความในช่องก่อนกดบันทึกครับ");
+            modalInput.focus();
+            return;
+          }
+          committed = true;
+          closeModal();
+          if (!useExistingOnly && textareaEl) {
+            if (clearFirst) {
+              textareaEl.value = "";
+              if (typeof onClear === 'function') onClear();
             }
+            textareaEl.value = txt;
+          }
+          if (typeof onAfterText === 'function') onAfterText(txt);
+        };
+
+        const existingVal = textareaEl ? (textareaEl.value || "").trim() : "";
+        if (existingVal) {
+          existingWrap.classList.remove('hidden');
+          existingInfo.innerText = `💡 มีข้อความในช่องเดิมแล้ว (${existingVal.length} ตัวอักษร)`;
+          useExistingBtn.onclick = () => commitText(textareaEl.value, true);
+        } else {
+          existingWrap.classList.add('hidden');
+          useExistingBtn.onclick = null;
+        }
+
+        modalInput.onpaste = (ev) => {
+          const direct = ev.clipboardData ? ev.clipboardData.getData('text') : "";
+          setTimeout(() => {
+            const val = (direct && direct.trim()) ? direct : modalInput.value;
+            if (val && val.trim()) commitText(val, false);
+          }, 15);
+        };
+
+        modalInput.oninput = () => {
+          if (modalInput.value && modalInput.value.trim()) {
+            setTimeout(() => {
+              if (!committed && modalInput.value.trim()) commitText(modalInput.value, false);
+            }, 30);
           }
         };
-        patchedParseFlex.__patchedCe36 = true;
-        window.parseJsonFlexible = patchedParseFlex;
-      }
 
-      if (typeof window.bulletproofJsonParse === 'function' && !window.bulletproofJsonParse.__patchedCe36) {
-        const origBulletproof = window.bulletproofJsonParse;
-        const patchedBulletproof = function(raw) {
+        confirmBtn.onclick = () => commitText(modalInput.value, false);
+        cancelBtn.onclick = closeModal;
+        closeBtn.onclick = closeModal;
+        modal.onclick = (ev) => { if (ev.target === modal) closeModal(); };
+
+        modal.classList.remove('hidden');
+        try {
+          modalInput.focus();
+          setTimeout(() => { try { modalInput.focus(); } catch (_) {} }, 40);
+        } catch (_) {}
+      };
+
+      window.openQuickPasteFallbackModal = openQuickPasteModalCompat;
+      window.smartPasteIntoTextarea = async function(textareaEl, options = {}) {
+        if (!textareaEl) return;
+        const {
+          clearFirst = true,
+          onClear = null,
+          onAfterText = null,
+          alreadyTriedClipboard = false,
+          emptyClipboardMsg = "⚠️ คลิปบอร์ดว่างเปล่า กรุณาก๊อปปี้ข้อความก่อนกดวาง"
+        } = options;
+
+        if (!alreadyTriedClipboard && navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
           try {
-            return ceRobustJsonParse(raw, { expectArray: true });
-          } catch (robustErr) {
-            try {
-              return origBulletproof(raw);
-            } catch (_) {
-              throw robustErr;
+            const clipText = await navigator.clipboard.readText();
+            if (clipText && clipText.trim()) {
+              if (clearFirst) {
+                textareaEl.value = "";
+                if (typeof onClear === 'function') onClear();
+              }
+              textareaEl.value = clipText;
+              textareaEl.classList.remove('paste-target-highlight');
+              if (typeof onAfterText === 'function') onAfterText(clipText);
+              return;
             }
-          }
-        };
-        patchedBulletproof.__patchedCe36 = true;
-        window.bulletproofJsonParse = patchedBulletproof;
-      }
+            if (textareaEl.value && textareaEl.value.trim()) {
+              if (typeof showToast === 'function') showToast("⚠️ คลิปบอร์ดว่างเปล่า (ยังคงข้อความเดิมในช่องไว้)");
+              return;
+            }
+            if (typeof showToast === 'function') showToast(emptyClipboardMsg);
+            return;
+          } catch (_) {}
+        }
+        openQuickPasteModalCompat(textareaEl, { clearFirst, onClear, onAfterText });
+      };
 
-      // แยก Error การอ่านคลิปบอร์ดออกจาก Error ของ JSON ในโหมด 1 และ โหมด 2 ด้วย
+      // 0.1 อัปเกรดตัวแปลง JSON กลางให้รองรับ LaTeX และโครงสร้างซับซ้อนทั้งโหมด 1, 2, 3 และ 4
+      window.parseJsonFlexible = function(raw) {
+        return ceRobustJsonParse(raw, { expectArray: false });
+      };
+      window.parseJsonFlexible.__patchedCe36 = true;
+
+      window.bulletproofJsonParse = function(raw) {
+        return ceRobustJsonParse(raw, { expectArray: true });
+      };
+      window.bulletproofJsonParse.__patchedCe36 = true;
+
+      // 0.2 แยก Error คลิปบอร์ดออกจาก JSON และส่ง alreadyTriedClipboard: true เพื่อไม่ให้เรียก readText ซ้ำ
       const createSafePasteAndSave = (boxId, onSaveFn, badgeId = null) => {
         return async function(...args) {
           const box = document.getElementById(boxId);
@@ -17774,36 +17916,40 @@ SEARCH:
             clipErr = new Error("Clipboard API ไม่พร้อมใช้งาน");
           }
 
-          if (clipErr) {
-            if (typeof smartPasteIntoTextarea === 'function') {
-              await smartPasteIntoTextarea(box, {
-                clearFirst: true,
-                onAfterText: () => onSaveFn(...args)
-              });
-              return;
+          const runSave = () => {
+            try {
+              onSaveFn(...args);
+            } catch (saveErr) {
+              if (badgeId) {
+                const badge = document.getElementById(badgeId);
+                if (badge) {
+                  badge.innerText = `❌ รหัส JSON มีปัญหา: ${saveErr.message}`;
+                  badge.className = "text-[#a4422e] font-black";
+                }
+              }
+              alert(`❌ รหัส JSON ที่นำมาวางมีปัญหา:\n${saveErr.message}`);
             }
-            alert(`⚠️ เบราว์เซอร์ไม่อนุญาตให้อ่านคลิปบอร์ดอัตโนมัติ (${clipErr.message})\nกรุณากด Ctrl+V วางในช่องข้อความโดยตรง`);
-            box.focus();
+          };
+
+          if (clipErr) {
+            await window.smartPasteIntoTextarea(box, {
+              clearFirst: true,
+              alreadyTriedClipboard: true,
+              onAfterText: runSave
+            });
             return;
           }
 
           if (!clipText || !clipText.trim()) {
+            if (box.value && box.value.trim()) {
+              runSave();
+              return;
+            }
             showToast("⚠️ คลิปบอร์ดว่างเปล่า กรุณาก๊อปปี้รหัส JSON ก่อนครับ");
             return;
           }
           box.value = clipText;
-          try {
-            onSaveFn(...args);
-          } catch (saveErr) {
-            if (badgeId) {
-              const badge = document.getElementById(badgeId);
-              if (badge) {
-                badge.innerText = `❌ รหัส JSON มีปัญหา: ${saveErr.message}`;
-                badge.className = "text-[#a4422e] font-black";
-              }
-            }
-            alert(`❌ รหัส JSON ที่นำมาวางมีปัญหา:\n${saveErr.message}`);
-          }
+          runSave();
         };
       };
 
@@ -17928,7 +18074,7 @@ SEARCH:
         };
       }
 
-      // 4. Hook Inspector สำหรับ ce_questions — ตรวจสอบทั้งรูปโจทย์และรูปเฉลยควบคู่กัน
+      // 4. Hook Inspector สำหรับ ce_questions
       if (typeof window.getInspectorListByKey === 'function') {
         const origGetList = window.getInspectorListByKey;
         window.getInspectorListByKey = function(key) {
@@ -17982,7 +18128,6 @@ SEARCH:
             dualPanel.classList.remove('hidden');
 
             const info = screenCeQuestionMedia(q, imgs, inspectingIndex + 1, { includeAnswerDetail: true });
-
             const buildImgSelectOptions = (selectedVal, emptyLabel) => {
               let opts = `<option value="">${emptyLabel}</option>`;
               imgs.forEach((im, i) => {
@@ -18013,10 +18158,9 @@ SEARCH:
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 w-full">
-                <!-- การ์ด 1: ตรวจสอบรูปของโจทย์ -->
                 <div class="border-2 ${info.hasOriginImg ? 'border-[#a3b18a] bg-[#f8faf5]' : 'border-[#ded5c5] bg-white'} rounded-2xl p-3 space-y-2 flex flex-col justify-between">
                   <div class="flex flex-wrap items-center justify-between gap-1.5">
-                    <span class="text-xs font-black text-[#283618]">📄 1. รูปของโจทย์ (ตรวจว่าตรงกับโจทย์ไหม)</span>
+                    <span class="text-xs font-black text-[#283618]">📄 1. รูปของโจทย์</span>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${info.hasOriginImg ? 'bg-[#d9e5cf] text-[#283618]' : 'bg-[#f2ede4] text-[#716556]'}">
                       ${info.hasOriginImg ? `แนบรูปที่ ${info.originImgIdx + 1}` : 'ไม่มีรูปโจทย์'}
                     </span>
@@ -18034,10 +18178,9 @@ SEARCH:
                   </div>
                 </div>
 
-                <!-- การ์ด 2: ตรวจสอบรูปเฉลย -->
                 <div class="border-2 ${info.hasAnswerImg ? 'border-[#dda15e] bg-[#fdf8f0]' : 'border-[#ded5c5] bg-white'} rounded-2xl p-3 space-y-2 flex flex-col justify-between">
                   <div class="flex flex-wrap items-center justify-between gap-1.5">
-                    <span class="text-xs font-black text-[#783902]">🖼️ 2. รูปเฉลยแนบ (ตรวจว่าตรงกับเฉลยระบบไหม)</span>
+                    <span class="text-xs font-black text-[#783902]">🖼️ 2. รูปเฉลยแนบ</span>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${info.hasAnswerImg ? 'bg-[#faedd8] text-[#874404]' : 'bg-[#f2ede4] text-[#716556]'}">
                       ${info.hasAnswerImg ? `แนบรูปที่ ${info.answerImgIdx + 1}` : 'ไม่มีรูปเฉลยแนบ'}
                     </span>
@@ -18058,10 +18201,7 @@ SEARCH:
             `;
           }
 
-          const renderedQ = renderCeQuestionWithScreeningHtml(q, imgs, {
-            includeAnswerDetail: true,
-            clickableSuffix: false
-          });
+          const renderedQ = renderCeQuestionWithScreeningHtml(q, imgs, { includeAnswerDetail: true, clickableSuffix: false });
           const originTxt = formatCeOriginBadgeText(q);
           const ansTxt = q.answer_label || (q.answer_image_index ? `รูปที่ ${q.answer_image_index}` : (q.answer_page ? `หน้า ${q.answer_page}` : ""));
           document.getElementById('inspectQuestionText').innerHTML = `
@@ -18355,7 +18495,7 @@ SEARCH:
         };
       }
 
-      // 9. Hook handleProceedToRound2 (ป้องกันกรณีโหมด 1 ปิดรอบ 2 ไว้แล้วจบรอบ 1/Cloze ไม่ได้)
+      // 9. Hook handleProceedToRound2
       if (typeof window.handleProceedToRound2 === 'function') {
         const origProceedR2 = window.handleProceedToRound2;
         window.handleProceedToRound2 = function() {
@@ -18377,7 +18517,7 @@ SEARCH:
         };
       }
 
-      // 10. ซิงก์คลาส is-fullscreen-active กับ fullscreenchange เพื่อล็อกหน้าจอบน iPadOS
+      // 10. ซิงก์คลาส is-fullscreen-active กับ fullscreenchange
       const syncFullscreenClass = () => {
         const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
         document.documentElement.classList.toggle('is-fullscreen-active', isFs);
@@ -18389,7 +18529,7 @@ SEARCH:
       document.addEventListener('fullscreenchange', syncFullscreenClass);
       document.addEventListener('webkitfullscreenchange', syncFullscreenClass);
 
-      // 11. Boot โหมด 4 และผูก input listener ให้ #ceJsonBox เมื่อโหลดหน้าเว็บ
+      // 11. Boot โหมด 4 และผูก input listener ให้ #ceJsonBox
       const bootCopyExam = () => {
         try {
           const raw = localStorage.getItem("AI_QUIZ_LOCAL_FORM_STATE");
