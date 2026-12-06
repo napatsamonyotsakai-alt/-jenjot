@@ -82,19 +82,6 @@
       color: #3e3832;
     }
 
-    /* บังคับให้ input และ textarea สามารถแตะเลือกและวางข้อความได้เสมอแม้ body จะมี select-none */
-    input, textarea, select, [contenteditable="true"] {
-      user-select: text !important;
-      -webkit-user-select: text !important;
-    }
-
-    /* ไฮไลต์ช่องวางข้อความเมื่อเบราว์เซอร์จำกัดสิทธิ์ readText() เพื่อให้ผู้ใช้แตะวางได้ทันทีโดยไม่มี alert ขวาง */
-    .paste-target-highlight {
-      border-color: #bc6c25 !important;
-      box-shadow: 0 0 0 4px rgba(188, 108, 37, 0.35) !important;
-      background-color: #fffaf2 !important;
-    }
-
     /* ล็อก Root Viewport เมื่ออยู่ในโหมดเต็มจอ เพื่อป้องกัน iPadOS Safari ดึงขอบบนแล้วเด้งออกจากเต็มจอ */
     html.is-fullscreen-active,
     body.is-fullscreen-active {
@@ -11121,128 +11108,6 @@ SEARCH:
 
 <!-- [BLOCK:33_JS_READING_EXERCISE_STUDIO_AND_RUNTIME] -->
     // =========================================================================
-    // ยูทิลิตี้คลิปบอร์ดแบบวางลงช่องได้เลยในทีเดียว (ไม่เปิด Modal ป๊อปอัพขวางหน้าจอ)
-    // =========================================================================
-    function safeCopyToClipboard(text, fallbackEl = null, successMsg = "📋 ก๊อปปี้เรียบร้อย!") {
-      const value = String(text ?? "");
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        navigator.clipboard.writeText(value).then(() => {
-          if (typeof showToast === 'function') showToast(successMsg);
-        }).catch(() => {
-          fallbackExecCopy(value, fallbackEl, successMsg);
-        });
-      } else {
-        fallbackExecCopy(value, fallbackEl, successMsg);
-      }
-    }
-
-    function fallbackExecCopy(value, fallbackEl, successMsg) {
-      let copied = false;
-      try {
-        if (fallbackEl && typeof fallbackEl.select === 'function') {
-          fallbackEl.focus();
-          fallbackEl.select();
-          copied = document.execCommand('copy');
-        }
-        if (!copied) {
-          const tmp = document.createElement('textarea');
-          tmp.value = value;
-          tmp.setAttribute('readonly', '');
-          tmp.style.position = 'fixed';
-          tmp.style.left = '-9999px';
-          document.body.appendChild(tmp);
-          tmp.select();
-          copied = document.execCommand('copy');
-          document.body.removeChild(tmp);
-        }
-      } catch (_) {}
-      if (typeof showToast === 'function') {
-        showToast(copied ? successMsg : "⚠️ กรุณาเลือกข้อความในช่องแล้วกดคัดลอกด้วยตนเอง");
-      }
-    }
-
-    function focusTextareaForDirectPaste(textareaEl) {
-      if (!textareaEl) return;
-      try {
-        textareaEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } catch (_) {}
-      textareaEl.classList.add('paste-target-highlight');
-      if (textareaEl.dataset.highlightResetBound !== 'true') {
-        textareaEl.dataset.highlightResetBound = 'true';
-        textareaEl.addEventListener('input', () => {
-          textareaEl.classList.remove('paste-target-highlight');
-        });
-      }
-      try {
-        textareaEl.focus();
-      } catch (_) {}
-      if (typeof showToast === 'function') {
-        showToast("👆 แตะวาง (Ctrl+V / วาง) ลงในช่องที่ไฮไลต์ได้เลย");
-      }
-    }
-
-    function openQuickPasteFallbackModal(targetTextareaEl) {
-      // ปิดการใช้ Modal ป๊อปอัพขวางหน้าจอ ให้โฟกัสตรงเข้าช่องข้อความเดิมทันที
-      focusTextareaForDirectPaste(targetTextareaEl);
-    }
-
-    async function smartPasteIntoTextarea(textareaEl, options = {}) {
-      if (!textareaEl) return;
-      const {
-        clearFirst = true,
-        onClear = null,
-        onAfterText = null,
-        emptyClipboardMsg = "⚠️ คลิปบอร์ดว่างเปล่า กรุณาก๊อปปี้ข้อความก่อนกดวาง"
-      } = options;
-
-      // 1. เรียกอ่านคลิปบอร์ดทันทีเป็นคำสั่งแรกสุดแบบตรงไปตรงมาเหมือนโปรแกรมแรก
-      if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
-        try {
-          const clipText = await navigator.clipboard.readText();
-          if (clipText && clipText.trim()) {
-            if (clearFirst) {
-              textareaEl.value = "";
-              if (typeof onClear === 'function') onClear();
-            }
-            textareaEl.value = clipText;
-            textareaEl.classList.remove('paste-target-highlight');
-            if (typeof onAfterText === 'function') onAfterText(clipText);
-            return;
-          }
-          if (textareaEl.value && textareaEl.value.trim()) {
-            if (typeof showToast === 'function') showToast("⚠️ คลิปบอร์ดว่างเปล่า (ยังคงข้อความเดิมในช่องไว้)");
-            return;
-          }
-          if (typeof showToast === 'function') showToast(emptyClipboardMsg);
-          return;
-        } catch (_) {
-          // หากเบราว์เซอร์จำกัด readText() ให้ลองวางตรงลงช่องโดยไม่เปิด Modal ป๊อปอัพ
-        }
-      }
-
-      // 2. ลองวางตรงด้วย execCommand('paste') โดยไม่ล้างข้อความเดิมจนกว่าจะวางสำเร็จ
-      const prevValue = textareaEl.value;
-      try {
-        textareaEl.focus();
-        if (clearFirst) textareaEl.select();
-        const ok = document.execCommand('paste');
-        if (ok && textareaEl.value && textareaEl.value.trim() && (!clearFirst || textareaEl.value !== prevValue)) {
-          textareaEl.classList.remove('paste-target-highlight');
-          if (typeof onAfterText === 'function') onAfterText(textareaEl.value);
-          return;
-        }
-      } catch (_) {}
-
-      if (textareaEl.value !== prevValue) textareaEl.value = prevValue;
-      focusTextareaForDirectPaste(textareaEl);
-    }
-
-    window.safeCopyToClipboard = safeCopyToClipboard;
-    window.smartPasteIntoTextarea = smartPasteIntoTextarea;
-    window.openQuickPasteFallbackModal = openQuickPasteFallbackModal;
-    window.focusTextareaForDirectPaste = focusTextareaForDirectPaste;
-
-    // =========================================================================
     // หมวดที่ 3: เจนจากแบบฝึกหัด (วิชาอ่าน: บทความความรู้ + แบบฝึกประกบ + แบบฝึกจริงจากรูป)
     // =========================================================================
     const RE_PROMPT_TEMPLATES = {
@@ -11257,11 +11122,6 @@ SEARCH:
    - เมื่อจบประโยคย่อยหรือใจความย่อยแต่ละส่วน **ให้ขึ้นบรรทัดใหม่ทันทีด้วย "\\n"** เพื่อให้ระบบนำไปสลับสีพื้นหลังให้อ่านง่าย ไม่ติดกันเป็นพืด
    - หากเปลี่ยนหัวข้อย่อยหรือขึ้นประเด็นใหม่ ให้คั่นด้วย "\\n\\n"
    - ใส่อิโมจิสื่อความหมายประกอบตามจุดสำคัญอย่างเหมาะสม เพื่อให้น่าอ่านและจำง่าย
-
-[กฎเหล็กความถูกต้องของ JSON (ห้ามผิดพลาดเด็ดขาด)]:
-- ตอบเป็น JSON Array ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น ห้ามมีข้อความเกริ่นนำ คำอธิบายนอก JSON คอมเมนต์ (// หรือ /* */) หรือ comma เกินหลังสมาชิกตัวสุดท้าย
-- ห้ามขึ้นบรรทัดใหม่ดิบๆ กลางสตริง JSON (ต้องใช้ \\n เท่านั้น) และห้ามใช้เครื่องหมาย " ซ้อนในข้อความโดยไม่ escape (แนะนำให้ใช้ '...' แทน)
-- สัญลักษณ์ LaTeX/KaTeX ทุกตัวในสตริง JSON ต้อง escape backslash เป็น \\\\ เสมอ
 
 **ตอบกลับเป็น JSON Array ดิบเท่านั้น**:
 [
@@ -11284,16 +11144,11 @@ SEARCH:
 
 [กฎเหล็กการสร้างและการจับคู่แบบฝึกหัดกับบทความ (สำคัญมาก)]:
 1. **จับคู่ 1 บทความต่อกลุ่มแบบฝึกหัด**: ทุกบทความในรายการด้านบน ต้องมีกลุ่มแบบฝึกหัดของตัวเองจำนวน {RE_CONDITION_TEXT} {RE_NUM_Q} ข้อ (เช่น มี 3 บทความ × 3 ข้อ = 9 ข้อ โดยทั้ง 3 ข้อของบทความเดียวกันจะดึงบทความเรื่องนั้นมาแสดงให้ผู้เรียนอ่านก่อนตอบทุกข้อ)
-2. **บังคับใส่รหัสจับคู่ให้ตรงเป๊ะ**: ในแต่ละกลุ่มต้องระบุ "article_index" เป็นตัวเลขตรงกับเลขบทความ (เช่น 1, 2, 3) และระบุ "article_title" ให้ตรงกับชื่อบทความนั้นทุกตัวอักษร และต้องตอบเป็น JSON Array ของกลุ่มโดยตรง (ห้ามหุ้มด้วย Object)
+2. **บังคับใส่รหัสจับคู่ให้ตรงเป๊ะ**: ในแต่ละกลุ่มต้องระบุ "article_index" เป็นตัวเลขตรงกับเลขบทความ (เช่น 1, 2, 3) และระบุ "article_title" ให้ตรงกับชื่อบทความนั้นทุกตัวอักษร
 3. คำถามในแต่ละกลุ่มต้องอ้างอิงและใช้ความรู้จากบทความเรื่องเดียวกันนั้นในการตอบได้ครบถ้วน
 4. ตัวลวง (wrong) 3 ข้อ ต้องมาจากความเข้าใจผิดที่เกิดขึ้นได้จริง และมีความยาวใกล้เคียงกับคำตอบที่ถูก
-5. **การขึ้นบรรทัดใหม่ในช่องคำถาม (q) และเฉลย (exp)**: เมื่อจบประโยคย่อยให้ขึ้นบรรทัดใหม่ทันทีด้วย "\\n" และใส่อิโมจิสื่อความหมายให้อ่านง่าย (หากมีเศษส่วน ราก หรือค่าสัมบูรณ์ ให้ใช้ $\\\\dfrac{บน}{ล่าง}$, $\\\\sqrt{...}$, $\\\\left|...\\\\right|$ แทนการใช้สแลช /)
+5. **การขึ้นบรรทัดใหม่ในช่องคำถาม (q) และเฉลย (exp)**: เมื่อจบประโยคย่อยให้ขึ้นบรรทัดใหม่ทันทีด้วย "\\n" และใส่อิโมจิสื่อความหมายให้อ่านง่าย (หากมีเศษส่วน ราก หรือค่าสัมบูรณ์ ให้ใช้ $\\dfrac{บน}{ล่าง}$, $\\sqrt{...}$, $\\left|...\\right|$ แทนการใช้สแลช /)
 6. **เฉลยต้องตรงกับคำอธิบาย 100% (สำคัญมาก)**: ให้เขียนวิเคราะห์และสรุปคำตอบสุดท้ายในช่อง "exp" ให้เสร็จสิ้นก่อน แล้วจึงนำผลลัพธ์สุดท้ายที่ถูกต้องตรงตาม "exp" มาใส่ในช่อง "correct" ห้ามใส่คำตอบที่ขัดแย้งกับคำอธิบายและห้ามนำคำตอบที่ถูกไปไว้ใน "wrong"
-
-[กฎเหล็กความถูกต้องของ JSON (ห้ามผิดพลาดเด็ดขาด)]:
-- ตอบเป็น JSON Array ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น ห้ามมีข้อความเกริ่นนำ คำอธิบายนอก JSON คอมเมนต์ หรือ comma เกินท้ายรายการ
-- ห้ามขึ้นบรรทัดใหม่ดิบๆ กลางสตริง JSON (ต้องใช้ \\n เท่านั้น) และห้ามใช้ " ซ้อนในข้อความโดยไม่ escape (ใช้ '...' แทน)
-- ค่าใน "correct" และ "wrong" ต้องเป็น String เสมอ (แม้คำตอบเป็นเลข 0 ให้เขียน "0")
 
 **ตอบกลับเป็น JSON Array ดิบเท่านั้น**:
 [
@@ -11321,13 +11176,8 @@ SEARCH:
    - ในช่อง "q" และ "exp" เมื่อจบประโยคย่อยให้ขึ้นบรรทัดใหม่ทันทีด้วย "\\n" เพื่อสลับสีพื้นหลังให้อ่านง่าย
    - หากเปลี่ยนย่อหน้าให้คั่นด้วย "\\n\\n" และใช้อิโมจิช่วยเน้นจุดสำคัญ
 3. ตัวลวง (wrong) 3 ข้อ ต้องสมเหตุสมผลและมีความยาวใกล้เคียงกับคำตอบที่ถูก (correct)
-4. หากมีสัญลักษณ์เลขคณิต (เศษส่วน ราก ค่าสัมบูรณ์) ให้เขียนด้วย KaTeX $\\\\dfrac{ตัวเศษ}{ตัวส่วน}$, $\\\\sqrt{...}$, $\\\\left| ... \\\\right|$ (ห้ามใช้สแลช / คั่นเศษส่วน)
+4. หากมีสัญลักษณ์เลขคณิต (เศษส่วน ราก ค่าสัมบูรณ์) ให้เขียนด้วย KaTeX $\\dfrac{ตัวเศษ}{ตัวส่วน}$, $\\sqrt{...}$, $\\left| ... \\right|$ (ห้ามใช้สแลช / คั่นเศษส่วน)
 5. **เฉลยต้องตรงกับคำอธิบาย 100% (สำคัญมาก)**: ให้เรียบเรียงวิธีคิดและข้อสรุปคำตอบสุดท้ายในช่อง "exp" ให้เสร็จสิ้นก่อน แล้วจึงใส่ค่า "correct" ให้ตรงกับข้อสรุปสุดท้ายใน "exp" ทุกประการ ห้ามเฉลยขัดแย้งกับคำอธิบายและห้ามเขียนหมายเหตุแก้ความคลาดเคลื่อนใน "exp"
-
-[กฎเหล็กความถูกต้องของ JSON (ห้ามผิดพลาดเด็ดขาด)]:
-- ตอบเป็น JSON Array ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น ห้ามมีข้อความเกริ่นนำ คำอธิบายนอก JSON คอมเมนต์ หรือ comma เกินท้ายรายการ
-- ห้ามขึ้นบรรทัดใหม่ดิบๆ กลางสตริง JSON (ต้องใช้ \\n เท่านั้น) และห้ามใช้ " ซ้อนในข้อความโดยไม่ escape (ใช้ '...' แทน)
-- ค่าใน "correct" และ "wrong" ต้องเป็น String เสมอ (แม้คำตอบเป็นเลข 0 ให้เขียน "0")
 
 **ตอบกลับเป็น JSON Array ดิบเท่านั้น**:
 [
@@ -11519,7 +11369,7 @@ SEARCH:
     window.applyReadingExerciseModeToggles = applyReadingExerciseModeToggles;
 
     function reNormalizeCompareAnswer(val) {
-      return String(val ?? "")
+      return String(val || "")
         .replace(/\$+/g, "")
         .replace(/\\left\s*(?:\\vert|\\Vert|[|()\[\]])(?:\{\})?/g, "|")
         .replace(/\\right\s*(?:\\vert|\\Vert|[|()\[\]])(?:\{\})?/g, "|")
@@ -11552,39 +11402,17 @@ SEARCH:
       return tokenRe.test(normConclusion);
     }
 
-    function reExtractConciseRhsAnswer(rawCand) {
-      let s = String(rawCand ?? "").trim();
-      if (!s) return "";
-      if (typeof cleanAiThinkingNotes === 'function') {
-        s = cleanAiThinkingNotes(s);
-      }
-      if (s.includes('=') && !/[,\n]/.test(s)) {
-        const parts = s.split('=');
-        const tail = parts[parts.length - 1].trim();
-        if (tail) s = tail;
-      }
-      return s.replace(/^[คือได้แก่เท่ากับว่า:\-–\s]+/, '').replace(/[.,;:\s]+$/g, '').trim();
-    }
-
     function reDetectAnswerMismatchLocal(item) {
-      if (!item || item.correct === undefined || item.correct === null || String(item.correct).trim() === "" || !Array.isArray(item.wrong) || item.wrong.length === 0) return null;
-      let expRaw = "";
-      if (Array.isArray(item.full_solution)) {
-        expRaw = item.full_solution.map(st => [
-          st.center_main || "",
-          typeof st.right_tutor === 'object' ? (st.right_tutor?.result || "") : (st.right_tutor || "")
-        ].join("\n")).join("\n");
-      } else {
-        expRaw = String(item.exp || item.full_solution || "");
-      }
+      if (!item || !item.correct || !Array.isArray(item.wrong) || item.wrong.length === 0) return null;
+      const expRaw = Array.isArray(item.full_solution)
+        ? item.full_solution.map(st => [
+            st.center_main || "",
+            typeof st.right_tutor === 'object' ? (st.right_tutor?.result || "") : (st.right_tutor || "")
+          ].join("\n")).join("\n")
+        : String(item.exp || item.full_solution || "");
       if (!expRaw.trim()) return null;
 
-      let cleanExp = expRaw.replace(/\\n/g, "\n");
-      if (typeof cleanAiThinkingNotes === 'function') {
-        const cleaned = cleanAiThinkingNotes(cleanExp);
-        if (cleaned) cleanExp = cleaned;
-      }
-
+      const cleanExp = expRaw.replace(/\\n/g, "\n");
       const patterns = [
         /(?:แก้ไขความคลาดเคลื่อน[^:\n]*:|คำตอบที่ถูกต้อง(?:ทางคณิตศาสตร์)?(?:คือ|ได้แก่|:)?|คำตอบที่ถูก(?:คือ|ได้แก่|:)?|จะได้คำตอบ(?:คือ|ว่า|:)?|คำนวณได้(?:เท่ากับ|คือ)?|ดังนั้น(?:\s*จึง)?(?:ตอบ|คำตอบ(?:คือ|ได้แก่)?|จะได้(?:คำตอบ)?(?:ว่า|คือ)?)|สรุป(?:คำตอบ|ได้ว่า)?(?:คือ|ได้แก่|:)?|ผลลัพธ์(?:ที่ได้)?(?:คือ|เท่ากับ|:)?|จึง(?:ตอบ|สรุปได้ว่า|ได้คำตอบ(?:คือ|ว่า)?)|(?:✅|🎯)?\s*(?:เฉลย|คำตอบ|ตอบ)\s*[:=])\s*([^\n]+)/gi
       ];
@@ -11597,22 +11425,15 @@ SEARCH:
       });
 
       const nonEmptyLines = cleanExp.split(/\n+/).map(l => l.trim()).filter(Boolean);
-      let lastLineCand = "";
-      if (nonEmptyLines.length > 0) {
+      if (candidates.length === 0 && nonEmptyLines.length > 0) {
         const lastLine = nonEmptyLines[nonEmptyLines.length - 1];
-        const eqMatch = lastLine.match(/(?:=|คือ|เท่ากับ|ตอบ)\s*([^\n]+)$/);
-        if (eqMatch && eqMatch[1]) lastLineCand = eqMatch[1].trim();
-      }
-      if (candidates.length === 0 && lastLineCand) {
-        candidates.push(lastLineCand);
+        const eqMatch = lastLine.match(/(?:=|คือ|ตอบ)\s*([^\n]+)$/);
+        if (eqMatch && eqMatch[1]) candidates.push(eqMatch[1].trim());
       }
       if (candidates.length === 0) return null;
 
       const normCorrect = reNormalizeCompareAnswer(item.correct);
-      const rawLastCand = (lastLineCand && !candidates[candidates.length - 1].includes(lastLineCand) && Array.isArray(item.full_solution))
-        ? lastLineCand
-        : candidates[candidates.length - 1];
-      const lastCandidateRaw = rawLastCand
+      const lastCandidateRaw = candidates[candidates.length - 1]
         .replace(/^(?:คือ|ได้แก่|เท่ากับ|ว่า|[:=\-–])\s*/i, "")
         .trim();
       const normCand = reNormalizeCompareAnswer(lastCandidateRaw);
@@ -11629,30 +11450,16 @@ SEARCH:
           matchedWrongIndices.push({ idx, len: nw.length });
         }
       });
+      if (matchedWrongIndices.length === 0) return null;
 
-      if (matchedWrongIndices.length > 0) {
-        matchedWrongIndices.sort((a, b) => b.len - a.len);
-        const wrongIndex = matchedWrongIndices[0].idx;
-        return {
-          suggestedAnswer: item.wrong[wrongIndex],
-          wrongIndex,
-          reason: `คำอธิบายสรุปคำตอบเป็น "${item.wrong[wrongIndex]}" แต่เฉลยตั้งเป็น "${item.correct}"`
-        };
-      }
+      matchedWrongIndices.sort((a, b) => b.len - a.len);
+      const wrongIndex = matchedWrongIndices[0].idx;
 
-      const conciseSuggested = reExtractConciseRhsAnswer(lastCandidateRaw);
-      const normConcise = reNormalizeCompareAnswer(conciseSuggested);
-      if (conciseSuggested && normConcise && conciseSuggested.length <= 45 && !reDoesAnswerMatchConclusion(normCorrect, normConcise)) {
-        const looksLikeValue = /[\d$=+×÷\/√^]|^[a-zA-Zก-๙\s\-]{1,25}$/.test(conciseSuggested);
-        if (looksLikeValue) {
-          return {
-            suggestedAnswer: conciseSuggested,
-            wrongIndex: -1,
-            reason: `วิธีทำสรุปคำตอบเป็น "${conciseSuggested}" แต่เฉลยตั้งเป็น "${item.correct}" (ไม่มี "${conciseSuggested}" ในตัวเลือก)`
-          };
-        }
-      }
-      return null;
+      return {
+        suggestedAnswer: item.wrong[wrongIndex],
+        wrongIndex,
+        reason: `คำอธิบายสรุปคำตอบเป็น "${item.wrong[wrongIndex]}" แต่เฉลยตั้งเป็น "${item.correct}"`
+      };
     }
 
     window.detectAnswerSolutionMismatch = reDetectAnswerMismatchLocal;
@@ -11669,16 +11476,12 @@ SEARCH:
           `⚠️ พบเฉลยกับคำอธิบายไม่ตรงกันใน ${label}:\n` +
           `- เฉลยปัจจุบัน: "${item.correct}"\n` +
           `- คำตอบตามคำอธิบาย: "${mismatch.suggestedAnswer}"\n\n` +
-          `ต้องการเปลี่ยนให้ "${mismatch.suggestedAnswer}" เป็นคำตอบที่ถูกต้องแทนหรือไม่?`
+          `ต้องการสลับให้ "${mismatch.suggestedAnswer}" เป็นคำตอบที่ถูกต้องแทนหรือไม่?`
         );
-        if (shouldSwap) {
-          if (mismatch.wrongIndex >= 0 && mismatch.wrongIndex < item.wrong.length) {
-            const oldCorrect = item.correct;
-            item.correct = item.wrong[mismatch.wrongIndex];
-            item.wrong[mismatch.wrongIndex] = oldCorrect;
-          } else {
-            item.correct = mismatch.suggestedAnswer;
-          }
+        if (shouldSwap && mismatch.wrongIndex >= 0 && mismatch.wrongIndex < item.wrong.length) {
+          const oldCorrect = item.correct;
+          item.correct = item.wrong[mismatch.wrongIndex];
+          item.wrong[mismatch.wrongIndex] = oldCorrect;
           item.choices = shuffleChoicesArray([item.correct, ...item.wrong]);
           item.correctIndex = item.choices.indexOf(item.correct);
           delete item._answerMismatch;
@@ -11829,40 +11632,6 @@ SEARCH:
       }
     }
 
-    function replaceCorrectAnswerInInspector(newAnswerText) {
-      if (typeof inspectingRound === 'undefined' || typeof inspectingIndex === 'undefined') return;
-      if (!INSPECT_MCQ_SETS.has(inspectingRound)) return;
-      const q = getMutableInspectorItem(inspectingRound, inspectingIndex);
-      if (!q) return;
-      const cleanAns = String(newAnswerText ?? "").trim();
-      if (!cleanAns) return;
-
-      const allChoices = (Array.isArray(q.choices) && q.choices.length > 0)
-        ? [...q.choices]
-        : [q.correct, ...(Array.isArray(q.wrong) ? q.wrong : [])];
-      const existingIdx = allChoices.findIndex(c => c === cleanAns);
-      if (existingIdx !== -1) {
-        selectNewCorrectChoiceInInspector(existingIdx);
-        return;
-      }
-
-      const replaceIdx = (typeof q.correctIndex === 'number' && q.correctIndex >= 0 && q.correctIndex < allChoices.length)
-        ? q.correctIndex
-        : 0;
-      allChoices[replaceIdx] = cleanAns;
-      q.correct = cleanAns;
-      q.wrong = allChoices.filter((_, i) => i !== replaceIdx);
-      q.choices = allChoices;
-      q.correctIndex = replaceIdx;
-      delete q._answerMismatch;
-
-      syncFormBoxesAfterInspectorEdit(inspectingRound);
-      if (typeof renderInspectorCurrent === 'function') renderInspectorCurrent();
-      if (typeof showToast === 'function') {
-        showToast(`✅ แก้ไขเฉลยที่ถูกต้องเป็น "${cleanAns.slice(0, 35)}" เรียบร้อย!`);
-      }
-    }
-
     function enhanceInspectorChoiceSelectionAndMismatch() {
       const banner = document.getElementById('inspectMismatchBanner');
       const bannerText = document.getElementById('inspectMismatchText');
@@ -11897,17 +11666,13 @@ SEARCH:
       const mismatch = reDetectAnswerMismatchLocal(q);
       if (mismatch && banner && bannerText && autoFixBtn) {
         banner.classList.remove('hidden');
+        bannerText.innerHTML = `⚠️ เฉลยปัจจุบัน ("${renderMathHtml(q.correct)}") อาจไม่ตรงกับคำอธิบาย — คำอธิบายสรุปเป็น: <span class="underline font-black">"${renderMathHtml(mismatch.suggestedAnswer)}"</span>`;
         const targetIdx = allChoices.findIndex(c => c === mismatch.suggestedAnswer);
         if (targetIdx !== -1) {
-          bannerText.innerHTML = `⚠️ เฉลยปัจจุบัน ("${renderMathHtml(q.correct)}") อาจไม่ตรงกับคำอธิบาย — คำอธิบายสรุปเป็น: <span class="underline font-black">"${renderMathHtml(mismatch.suggestedAnswer)}"</span>`;
           autoFixBtn.classList.remove('hidden');
-          autoFixBtn.innerText = "🔧 สลับเป็นคำตอบตามคำอธิบาย";
           autoFixBtn.onclick = () => selectNewCorrectChoiceInInspector(targetIdx);
         } else {
-          bannerText.innerHTML = `⚠️ เฉลยปัจจุบัน ("${renderMathHtml(q.correct)}") ขัดแย้งกับวิธีทำ (วิธีทำสรุปได้ <span class="underline font-black">"${renderMathHtml(mismatch.suggestedAnswer)}"</span> ซึ่งไม่มีในตัวเลือก!)`;
-          autoFixBtn.classList.remove('hidden');
-          autoFixBtn.innerText = `🔧 แก้เฉลยเป็น "${String(mismatch.suggestedAnswer).slice(0, 20)}"`;
-          autoFixBtn.onclick = () => replaceCorrectAnswerInInspector(mismatch.suggestedAnswer);
+          autoFixBtn.classList.add('hidden');
         }
       } else if (banner) {
         banner.classList.add('hidden');
@@ -11950,7 +11715,7 @@ SEARCH:
           if (DEFAULT_PROMPT_TEMPLATES[k] && !DEFAULT_PROMPT_TEMPLATES[k].includes('เฉลยต้องตรงกับคำอธิบาย 100%')) {
             DEFAULT_PROMPT_TEMPLATES[k] = DEFAULT_PROMPT_TEMPLATES[k].replace(
               '**ตอบกลับเป็น JSON Array ดิบเท่านั้น**:',
-              '[กฎเหล็กความถูกต้องของเฉลย & JSON]:\n- **เฉลยต้องตรงกับคำอธิบาย 100% (สำคัญมาก)**: ให้เรียบเรียงวิธีคิดและข้อสรุปคำตอบสุดท้ายในช่อง "exp" ให้เสร็จสมบูรณ์ก่อน แล้วจึงนำคำตอบสุดท้ายที่ถูกต้องตรงตาม "exp" มาใส่ในช่อง "correct" เสมอ ห้ามใส่คำตอบที่ขัดแย้งกับคำอธิบายและห้ามเขียนหมายเหตุแก้ความคลาดเคลื่อนใน "exp"\n- ตอบเป็น JSON Array ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น ห้ามมีข้อความเกริ่นนำ คอมเมนต์ หรือ comma เกินท้ายรายการ ห้ามขึ้นบรรทัดใหม่ดิบๆ กลางสตริง (ใช้ \\n เท่านั้น) ห้ามใช้ " ซ้อนโดยไม่ escape และค่า "correct"/"wrong" ต้องเป็น String เสมอ (แม้เป็นเลข 0 ให้เขียน "0")\n\n**ตอบกลับเป็น JSON Array ดิบเท่านั้น**:'
+              '[กฎเหล็กความถูกต้องของเฉลย]:\n- **เฉลยต้องตรงกับคำอธิบาย 100% (สำคัญมาก)**: ให้เรียบเรียงวิธีคิดและข้อสรุปคำตอบสุดท้ายในช่อง "exp" ให้เสร็จสมบูรณ์ก่อน แล้วจึงนำคำตอบสุดท้ายที่ถูกต้องตรงตาม "exp" มาใส่ในช่อง "correct" เสมอ ห้ามใส่คำตอบที่ขัดแย้งกับคำอธิบายและห้ามเขียนหมายเหตุแก้ความคลาดเคลื่อนใน "exp"\n\n**ตอบกลับเป็น JSON Array ดิบเท่านั้น**:'
             );
           }
         });
@@ -11961,7 +11726,7 @@ SEARCH:
           if (EP_PROMPT_TEMPLATES[k] && !EP_PROMPT_TEMPLATES[k].includes('เฉลยต้องตรงกับคำอธิบาย 100%')) {
             EP_PROMPT_TEMPLATES[k] = EP_PROMPT_TEMPLATES[k].replace(
               '**ตอบกลับเป็น JSON Object ดิบเท่านั้น',
-              '[กฎเหล็กความถูกต้องของเฉลย & JSON]:\n- **เฉลยต้องตรงกับคำอธิบาย 100% (สำคัญมาก)**: ให้คำนวณและสรุปผลลัพธ์สุดท้ายในคำอธิบาย ("full_solution" / "exp") ให้เสร็จก่อน แล้วจึงตั้งค่า "correct" ให้ตรงกับผลลัพธ์สุดท้ายนั้นทุกประการ ห้ามขัดแย้งกันเด็ดขาด\n- ตอบเป็น JSON Object ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น ห้ามมีข้อความเกริ่นนำ คอมเมนต์ หรือ comma เกินท้ายรายการ ห้ามขึ้นบรรทัดใหม่ดิบๆ กลางสตริง (ใช้ \\n เท่านั้น) ห้ามใช้ " ซ้อนโดยไม่ escape สัญลักษณ์ LaTeX ต้อง escape backslash เป็น \\\\ และค่า "correct"/"wrong" ต้องเป็น String เสมอ (แม้เป็นเลข 0 ให้เขียน "0")\n\n**ตอบกลับเป็น JSON Object ดิบเท่านั้น'
+              '[กฎเหล็กความถูกต้องของเฉลย]:\n- **เฉลยต้องตรงกับคำอธิบาย 100% (สำคัญมาก)**: ให้คำนวณและสรุปผลลัพธ์สุดท้ายในคำอธิบาย ("full_solution" / "exp") ให้เสร็จก่อน แล้วจึงตั้งค่า "correct" ให้ตรงกับผลลัพธ์สุดท้ายนั้นทุกประการ ห้ามขัดแย้งกันเด็ดขาด\n\n**ตอบกลับเป็น JSON Object ดิบเท่านั้น'
             );
           }
         });
@@ -12629,20 +12394,25 @@ SEARCH:
       buildReadingExercisePrompts();
       const box = document.getElementById(`rePrompt${num}Box`);
       if (!box) return;
-      safeCopyToClipboard(box.value, box, `📋 ก๊อปปี้ Prompt ครั้งที่ ${num} เรียบร้อย!`);
+      navigator.clipboard.writeText(box.value).then(() => {
+        showToast(`📋 ก๊อปปี้ Prompt ครั้งที่ ${num} เรียบร้อย!`);
+      }).catch(() => {
+        box.focus(); box.select(); document.execCommand("copy");
+        showToast(`📋 ก๊อปปี้ Prompt ครั้งที่ ${num} เรียบร้อย!`);
+      });
     }
 
     async function pasteIntoRePrompt(num) {
       const box = document.getElementById(`rePrompt${num}Box`);
       if (!box) return;
-      await smartPasteIntoTextarea(box, {
-        clearFirst: false,
-        onAfterText: () => {
-          box.dataset.userEdited = "true";
-          saveFormToLocalStorage(false);
-          showToast(`📥 วางข้อความลงช่อง Prompt ${num} แล้ว`);
-        }
-      });
+      try {
+        box.value = await navigator.clipboard.readText();
+        box.dataset.userEdited = "true";
+        saveFormToLocalStorage(false);
+        showToast(`📥 วางข้อความลงช่อง Prompt ${num} แล้ว`);
+      } catch (err) {
+        alert("กรุณาใช้ Ctrl+V วางในช่องข้อความ: " + err.message);
+      }
     }
 
     function clearRePrompt(num) {
@@ -12655,28 +12425,31 @@ SEARCH:
 
     function copyReJson(num) {
       const box = document.getElementById(`reJson${num}Box`);
-      if (!box || !box.value.trim()) {
-        showToast("⚠️ ช่อง JSON นี้ยังว่างอยู่ครับ");
-        return;
-      }
-      safeCopyToClipboard(box.value, box, `📋 ก๊อปปี้ JSON ผลลัพธ์ ${num} เรียบร้อย!`);
+      if (!box || !box.value.trim()) return alert("ช่อง JSON นี้ยังว่างอยู่ครับ");
+      navigator.clipboard.writeText(box.value).then(() => {
+        showToast(`📋 ก๊อปปี้ JSON ผลลัพธ์ ${num} เรียบร้อย!`);
+      });
     }
 
     async function pasteAndSaveReJson(num) {
       const box = document.getElementById(`reJson${num}Box`);
       if (!box) return;
-      await smartPasteIntoTextarea(box, {
-        clearFirst: true,
-        onClear: () => {
-          if (num === 1) reFormData.articles = [];
-          else if (num === 2) reFormData.practiceByArticle = {};
-          else if (num === 3) reFormData.realExercises = [];
-          updateReBadges();
-        },
-        onAfterText: () => {
-          saveReJsonFromBox(num, false);
+      box.value = "";
+      if (num === 1) reFormData.articles = [];
+      else if (num === 2) reFormData.practiceByArticle = {};
+      else if (num === 3) reFormData.realExercises = [];
+      updateReBadges();
+      try {
+        const clipText = await navigator.clipboard.readText();
+        box.value = clipText;
+        if (!clipText || !clipText.trim()) {
+          showToast("⚠️ คลิปบอร์ดว่างเปล่า กรุณาก๊อปปี้ JSON ก่อนกดวาง");
+          return;
         }
-      });
+        saveReJsonFromBox(num, false);
+      } catch (err) {
+        alert("กรุณาใช้ Ctrl+V วางในช่องข้อความ: " + err.message);
+      }
     }
 
     function clearReJson(num) {
@@ -12701,10 +12474,10 @@ SEARCH:
         updateReBadges();
         return;
       }
-      saveReJsonFromBox(num, true, true);
+      try { saveReJsonFromBox(num, true); } catch (_) {}
     }
 
-    function saveReJsonFromBox(num, silent = false, showErrorOnBadge = false) {
+    function saveReJsonFromBox(num, silent = false) {
       const raw = (document.getElementById(`reJson${num}Box`)?.value || "").trim();
       if (!raw) return;
 
@@ -12712,27 +12485,27 @@ SEARCH:
         const parsed = parseJsonFlexible(raw);
 
         if (num === 1) {
-          const arr = Array.isArray(parsed) ? parsed : (parsed?.articles || parsed?.reading_articles || parsed?.data || parsed?.items || []);
+          const arr = Array.isArray(parsed) ? parsed : (parsed.articles || parsed.reading_articles || parsed.data || []);
           if (!Array.isArray(arr) || arr.length === 0) throw new Error("ไม่พบรายการบทความ (Array)");
           reFormData.articles = arr.map((item, idx) => ({
             article_index: extractReArticleIndex(item.article_index ?? item.id ?? item.order) || (idx + 1),
-            title: cleanAiArtifacts(String(item.title || `บทความที่ ${idx + 1}`)),
-            exercise_ref: cleanAiArtifacts(String(item.exercise_ref || "")),
-            content: cleanAiArtifacts(String(item.content || item.text || ""))
+            title: cleanAiArtifacts(item.title || `บทความที่ ${idx + 1}`),
+            exercise_ref: cleanAiArtifacts(item.exercise_ref || ""),
+            content: cleanAiArtifacts(item.content || "")
           }));
           const p2Box = document.getElementById('rePrompt2Box');
           if (p2Box) p2Box.dataset.userEdited = "false";
           buildReadingExercisePrompts();
           updateReBadges();
           saveFormToLocalStorage(false);
-          if (!silent || showErrorOnBadge) showToast(`✅ บันทึกบทความความรู้ ${reFormData.articles.length} เรื่องเรียบร้อย!`);
+          if (!silent) showToast(`✅ บันทึกบทความความรู้ ${reFormData.articles.length} เรื่องเรียบร้อย!`);
           return;
         }
 
         if (num === 2) {
           const newMap = {};
+          let anyReconciled = false;
           const addQuestionToArt = (rawIdx, artTitle, qObj, fallbackIdx = 1, fallbackContent = "") => {
-            if (!qObj || typeof qObj !== 'object') return;
             const resolvedIdx = resolveArticleIndexFromArticlesList(
               rawIdx ?? qObj.article_index ?? qObj.article_id,
               artTitle || qObj.article_title || qObj.title || "",
@@ -12744,84 +12517,87 @@ SEARCH:
             const matchedArt = (reFormData.articles || []).find(a => extractReArticleIndex(a.article_index) === Number(key));
             const norm = normalizeMcqItem(qObj, "", newMap[key].length);
             norm.article_index = Number(key) || 1;
-            norm.article_title = cleanAiArtifacts(String((matchedArt && matchedArt.title) || artTitle || qObj.article_title || `บทความที่ ${key}`));
+            norm.article_title = cleanAiArtifacts((matchedArt && matchedArt.title) || artTitle || qObj.article_title || `บทความที่ ${key}`);
             if (fallbackContent || qObj.article_content || qObj.passage) {
-              norm.article_content = cleanAiArtifacts(String(qObj.article_content || qObj.passage || fallbackContent));
+              norm.article_content = cleanAiArtifacts(qObj.article_content || qObj.passage || fallbackContent);
             }
-            // ตรวจความสอดคล้องแบบไม่เด้ง confirm() ขวางขณะวาง JSON
-            checkAndReconcileReQuestion(norm, `แบบฝึกหัดประกบ (บทความที่ ${key} ข้อที่ ${newMap[key].length + 1})`, true);
+            if (checkAndReconcileReQuestion(norm, `แบบฝึกหัดประกบ (บทความที่ ${key} ข้อที่ ${newMap[key].length + 1})`, silent)) {
+              anyReconciled = true;
+            }
             newMap[key].push(norm);
           };
 
           const getGroupItems = (grp) => grp?.questions || grp?.exercises || grp?.items;
 
-          const consumeGroupList = (grpList) => {
-            grpList.forEach((grp, gIdx) => {
-              if (grp && Array.isArray(getGroupItems(grp))) {
+          if (Array.isArray(parsed)) {
+            if (parsed.length > 0 && Array.isArray(getGroupItems(parsed[0]))) {
+              parsed.forEach((grp, gIdx) => {
                 const aIdx = grp.article_index ?? grp.article_id ?? grp.index;
                 const aTitle = grp.article_title || grp.title || "";
                 const aContent = grp.article_content || grp.content || grp.passage || "";
                 (getGroupItems(grp) || []).forEach(q => addQuestionToArt(aIdx, aTitle, q, gIdx + 1, aContent));
-              } else if (grp && (grp.q !== undefined || grp.question !== undefined)) {
-                addQuestionToArt(grp.article_index ?? grp.article_id, grp.article_title || grp.title || "", grp, 1);
+              });
+            } else {
+              parsed.forEach((q) => addQuestionToArt(q.article_index ?? q.article_id, q.article_title || q.title || "", q, 1));
+            }
+          } else if (parsed && Array.isArray(parsed.practice_sets)) {
+            parsed.practice_sets.forEach((grp, gIdx) => {
+              const aIdx = grp.article_index ?? grp.article_id ?? grp.index;
+              const aTitle = grp.article_title || grp.title || "";
+              const aContent = grp.article_content || grp.content || grp.passage || "";
+              (getGroupItems(grp) || []).forEach(q => addQuestionToArt(aIdx, aTitle, q, gIdx + 1, aContent));
+            });
+          } else if (parsed && typeof parsed === 'object') {
+            Object.entries(parsed).forEach(([k, list], oIdx) => {
+              if (Array.isArray(list)) {
+                list.forEach(q => addQuestionToArt(k, q.article_title || "", q, oIdx + 1));
               }
             });
-          };
-
-          if (Array.isArray(parsed)) {
-            consumeGroupList(parsed);
-          } else if (parsed && typeof parsed === 'object') {
-            const wrappedList = parsed.practice_sets || parsed.articles || parsed.groups || parsed.questions || parsed.exercises || parsed.data;
-            if (Array.isArray(wrappedList)) {
-              consumeGroupList(wrappedList);
-            } else {
-              Object.entries(parsed).forEach(([k, list], oIdx) => {
-                if (Array.isArray(list)) {
-                  list.forEach(q => {
-                    if (q && Array.isArray(getGroupItems(q))) {
-                      consumeGroupList([q]);
-                    } else {
-                      addQuestionToArt(k, q?.article_title || "", q, oIdx + 1);
-                    }
-                  });
-                }
-              });
-            }
           }
 
           const totalCount = Object.values(newMap).reduce((sum, arr) => sum + arr.length, 0);
-          if (totalCount === 0) throw new Error("ไม่พบข้อสอบประกบบทความ (ต้องมี questions หรือ q/correct)");
+          if (totalCount === 0) throw new Error("ไม่พบข้อสอบประกบบทความ");
           reFormData.practiceByArticle = newMap;
+          if (anyReconciled && document.getElementById('reJson2Box')) {
+            const sets = Object.entries(reFormData.practiceByArticle)
+              .sort((a, b) => Number(a[0]) - Number(b[0]))
+              .map(([k, qs]) => ({
+                article_index: Number(k),
+                article_title: qs[0]?.article_title || "",
+                questions: qs.map(({ _answerMismatch, _articleKey, _qIdx, ...rest }) => rest)
+              }));
+            document.getElementById('reJson2Box').value = JSON.stringify(sets, null, 2);
+          }
           updateReBadges();
           saveFormToLocalStorage(false);
-          if (!silent || showErrorOnBadge) showToast(`✅ บันทึกแบบฝึกหัดประกบ ${totalCount} ข้อ เรียบร้อย!`);
+          if (!silent) showToast(anyReconciled ? `🔧 สลับเฉลยให้ตรงกับคำอธิบายและบันทึก ${totalCount} ข้อเรียบร้อย!` : `✅ บันทึกแบบฝึกหัดประกบ ${totalCount} ข้อ เรียบร้อย!`);
           return;
         }
 
         if (num === 3) {
-          const arr = Array.isArray(parsed) ? parsed : (parsed?.exercises || parsed?.questions || parsed?.real_exercises || parsed?.data || parsed?.items || []);
+          const arr = Array.isArray(parsed) ? parsed : (parsed.exercises || parsed.questions || parsed.real_exercises || parsed.data || []);
           if (!Array.isArray(arr) || arr.length === 0) throw new Error("ไม่พบรายการแบบฝึกหัดจริง");
+          let anyReconciled = false;
           reFormData.realExercises = arr.map((item, idx) => {
             const norm = normalizeMcqItem(item, "", idx);
-            // ตรวจความสอดคล้องแบบไม่เด้ง confirm() ขวางขณะวาง JSON
-            checkAndReconcileReQuestion(norm, `แบบฝึกหัดจริง ข้อที่ ${idx + 1}`, true);
+            if (checkAndReconcileReQuestion(norm, `แบบฝึกหัดจริง ข้อที่ ${idx + 1}`, silent)) {
+              anyReconciled = true;
+            }
             return norm;
           });
+          if (anyReconciled && document.getElementById('reJson3Box')) {
+            document.getElementById('reJson3Box').value = JSON.stringify(
+              reFormData.realExercises.map(({ _answerMismatch, ...rest }) => rest),
+              null,
+              2
+            );
+          }
           updateReBadges();
           saveFormToLocalStorage(false);
-          if (!silent || showErrorOnBadge) showToast(`✅ บันทึกแบบฝึกหัดจริงจากรูป ${reFormData.realExercises.length} ข้อ เรียบร้อย!`);
+          if (!silent) showToast(anyReconciled ? `🔧 สลับเฉลยให้ตรงกับคำอธิบายและบันทึกแบบฝึกหัดจริง ${reFormData.realExercises.length} ข้อ!` : `✅ บันทึกแบบฝึกหัดจริงจากรูป ${reFormData.realExercises.length} ข้อ เรียบร้อย!`);
         }
       } catch (err) {
-        if (!silent || showErrorOnBadge) {
-          const badge = document.getElementById(`reBadge${num}Saved`);
-          if (badge) {
-            badge.innerText = `❌ JSON ไม่ตรง: ${err.message}`;
-            badge.className = "text-[#a4422e] font-black";
-          }
-          if (!silent) {
-            alert(`❌ รูปแบบ JSON ขั้นตอนที่ ${num + 1} ไม่ถูกต้อง:\n${err.message}`);
-          }
-        }
+        if (!silent) alert(`รูปแบบ JSON ขั้นตอนที่ ${num + 1} ผิดพลาด: ` + err.message);
       }
     }
 
@@ -12855,10 +12631,7 @@ SEARCH:
       const realMismatchCount = realQs.filter(q => q._answerMismatch || reDetectAnswerMismatchLocal(q)).length;
 
       const b1 = document.getElementById('reBadge1Saved');
-      if (b1) {
-        b1.innerText = artCount > 0 ? `✅ พร้อมแล้ว (${artCount} บทความ)` : "⚪ ยังไม่มีบทความ";
-        b1.className = artCount > 0 ? "text-[#283618] font-bold" : "text-[#716556] font-bold";
-      }
+      if (b1) b1.innerText = artCount > 0 ? `✅ พร้อมแล้ว (${artCount} บทความ)` : "⚪ ยังไม่มีบทความ";
 
       const b2 = document.getElementById('reBadge2Saved');
       if (b2) {
@@ -12867,7 +12640,7 @@ SEARCH:
           b2.className = "text-[#a4422e] font-black";
         } else {
           b2.innerText = pracCount > 0 ? `✅ พร้อมแล้ว (${pracCount} ข้อ)` : "⚪ ยังไม่มีแบบฝึกหัดประกบ";
-          b2.className = pracCount > 0 ? "text-[#283618] font-bold" : "text-[#716556] font-bold";
+          b2.className = "text-[#716556] font-bold";
         }
       }
 
@@ -12878,7 +12651,7 @@ SEARCH:
           b3.className = "text-[#a4422e] font-black";
         } else {
           b3.innerText = realCount > 0 ? `✅ พร้อมแล้ว (${realCount} ข้อ)` : "⚪ ยังไม่มีแบบฝึกหัดจริง";
-          b3.className = realCount > 0 ? "text-[#283618] font-bold" : "text-[#716556] font-bold";
+          b3.className = "text-[#716556] font-bold";
         }
       }
 
@@ -13520,6 +13293,7 @@ SEARCH:
         }
       }
 
+      // ซิงก์ผลกลับไปยัง allPracticeRef / allRealRef เพื่อให้สรุปผลปลายทางครบถ้วน
       const refList = isPractice ? reRuntime.allPracticeRef : reRuntime.allRealRef;
       const refItem = refList[currentQ._monitorIdx];
       if (refItem && refItem !== currentQ) {
@@ -14530,7 +14304,7 @@ SEARCH:
       if (!s.trim()) return s;
 
       // 1. ลบข้อความในวงเล็บที่เป็นบันทึกการตรวจทาน/คิดดังของ AI (รองรับวงเล็บซ้อนและหลายบรรทัด)
-      const parenTriggerRe = /^\s*(?:ตรวจสอบเงื่อนไขโจทย์|หมายเหตุการตรวจสอบซ้ำ|หมายเหตุ\s*:\s*(?:ในการตั้งตัวเลือก|ตรวจสอบ|เช็ก)|ในการตั้งตัวเลือก|แต่เดี๋ยวก่อน|เดี๋ยวก่อน[!:\s]|เช็กคำตอบ|ตรวจสอบซ้ำ)/i;
+      const parenTriggerRe = /^\s*(?:ตรวจสอบเงื่อนไขโจทย์|หมายเหตุการตรวจสอบซ้ำ|หมายเหตุ\s*:\s*(?:ในการตั้งตัวเลือก|ตรวจสอบ|เช็ก)|ในการตั้งตัวเลือก|แต่เดี๋ยวก่อน|เช็กคำตอบ|ตรวจสอบซ้ำ)/i;
       let out = "";
       let i = 0;
       while (i < s.length) {
@@ -14551,59 +14325,24 @@ SEARCH:
         i++;
       }
 
-      // 2. ลบบล็อกบรรทัด/ย่อหน้าที่ขึ้นต้นด้วยข้อความตรวจทานตัวเอง หรือแทรกกลางบรรทัดด้วย "... เดี๋ยวก่อน!"
-      const noteLineStartRe = /^\s*(?:หมายเหตุการตรวจสอบซ้ำ\s*:|ตรวจสอบเงื่อนไขโจทย์\s*:|(?:แต่)?เดี๋ยวก่อน[!:\s]|หมายเหตุ\s*:\s*ในการตั้งตัวเลือก)/i;
-      const inlineHoldOnRe = /(?:\.{2,}|…)?\s*(?:แต่)?เดี๋ยวก่อน\s*[!:].*$/i;
-      const recheckDetailLineRe = /^\s*(?:ตรวจสอบ(?:สมการ|ตัวประกอบ|กรณีที่\s*\d+|เงื่อนไข|ซ้ำ)|แต่ในโจทย์คือ)/i;
-
+      // 2. ลบบล็อกบรรทัด/ย่อหน้าที่ขึ้นต้นด้วยข้อความตรวจทานตัวเองของ AI
+      const noteLineStartRe = /^\s*(?:หมายเหตุการตรวจสอบซ้ำ\s*:|ตรวจสอบเงื่อนไขโจทย์\s*:|แต่เดี๋ยวก่อน[!:\s]|หมายเหตุ\s*:\s*ในการตั้งตัวเลือก)/i;
       const lines = out.replace(/\r\n/g, '\n').split('\n');
       const keptLines = [];
       let skippingNoteBlock = false;
-      let insideInlineHoldOnCheck = false;
-
       for (const line of lines) {
         const trimmed = line.trim();
         if (!trimmed) {
           skippingNoteBlock = false;
-          insideInlineHoldOnCheck = false;
           keptLines.push(line);
           continue;
         }
         if (noteLineStartRe.test(trimmed)) {
           skippingNoteBlock = true;
-          insideInlineHoldOnCheck = false;
           continue;
         }
         if (skippingNoteBlock) {
           continue;
-        }
-        if (inlineHoldOnRe.test(line)) {
-          const beforeHoldOn = line.replace(inlineHoldOnRe, '').replace(/[,\s]+$/g, '');
-          if (beforeHoldOn.trim()) {
-            keptLines.push(beforeHoldOn);
-          }
-          insideInlineHoldOnCheck = true;
-          continue;
-        }
-        if (insideInlineHoldOnCheck) {
-          if (recheckDetailLineRe.test(trimmed)) {
-            continue;
-          }
-          // หากพบสมการทวนซ้ำกลางบล็อกหลัง "เดี๋ยวก่อน!" ก่อนขึ้นบรรทัด "ตรวจสอบ..." ให้ข้ามจนกว่าจะเจอบรรทัดสรุปหรือจบย่อหน้า
-          if (/^(?:ผลคูณ|คำตอบ|ดังนั้น|สรุป)/.test(trimmed)) {
-            insideInlineHoldOnCheck = false;
-            // ถ้าบรรทัดก่อนหน้าสรุปตัวเลขเดียวกันไปแล้ว ไม่ต้องซ้ำอีก
-            const lastKept = keptLines.length > 0 ? keptLines[keptLines.length - 1] : "";
-            if (lastKept && lastKept.includes('=') && trimmed.includes('=')) {
-              const prevRhs = lastKept.split('=').pop().trim();
-              const curRhs = trimmed.split('=').pop().trim();
-              if (prevRhs && prevRhs === curRhs) {
-                continue;
-              }
-            }
-          } else {
-            continue;
-          }
         }
         keptLines.push(line);
       }
@@ -15146,10 +14885,10 @@ SEARCH:
             if (rowNum === 1) return;
             const qText = row.getCell(2).value;
             const correct = row.getCell(3).value;
-            if (!qText || (correct === undefined || correct === null || String(correct).trim() === "")) return;
-            const w1 = row.getCell(4).value ?? "ตัวเลือก 1";
-            const w2 = row.getCell(5).value ?? "ตัวเลือก 2";
-            const w3 = row.getCell(6).value ?? "ตัวเลือก 3";
+            if (!qText || !correct) return;
+            const w1 = row.getCell(4).value || "ตัวเลือก 1";
+            const w2 = row.getCell(5).value || "ตัวเลือก 2";
+            const w3 = row.getCell(6).value || "ตัวเลือก 3";
             const exp = row.getCell(7).value || "";
             const choices = [String(correct), String(w1), String(w2), String(w3)].sort(() => Math.random() - 0.5);
             qs.push({
@@ -15669,7 +15408,6 @@ SEARCH:
     })();
 <!-- [/BLOCK:35_JS_LEARNER_PORTAL_AND_SERVER_LESSONS] -->
 
-
 <!-- [BLOCK:36_JS_COPY_EXAM_STUDIO_AND_RUNTIME] -->
     // =========================================================================
     // หมวดที่ 4: โหมดคัดลอกโจทย์ (รองรับรูปโจทย์+รูปเฉลยแนบ + คัดกรองดูรูป + ต่อคิวอัตโนมัติ)
@@ -15680,7 +15418,7 @@ SEARCH:
 กรุณาอ่านและคัดลอกโจทย์ข้อสอบทั้งหมดจากรูปภาพที่แนบมานี้ (เรียงลำดับจากรูปที่ 1, 2, 3... จากหน้าน้อยไปหน้ามาก ทั้งรูปหน้าข้อสอบและรูปหน้าเฉลยหากมีแนบมาด้วย)
 
 [เงื่อนไขสำคัญในการคัดลอก คัดกรองรูปภาพ และระบุพิกัดรูป]:
-1. คัดลอกคำถาม ("q") และตัวเลือกทั้งหมดให้ครบถ้วนสมบูรณ์ (ใส่คำตอบที่ถูกใน "correct" และตัวเลือกอื่นใน "wrong"; หากในรูปไม่มีช้อยส์ให้สร้างตัวเลือกหลอกที่สมเหตุสมผลเพิ่มให้ครบ 4 ตัวเลือก)
+1. คัดลอกคำถาม ("q") และตัวเลือกทั้งหมดให้ครบถ้วนสมบูรณ์ (ใส่คำตอบที่ถูกใน "correct" และตัวเลือกอื่นใน "wrong")
 2. **คัดกรองความจำเป็นในการดูรูป ("requires_image")**:
    - ตั้ง "requires_image": true หากข้อนี้ **จำเป็นต้องดูรูปภาพ/แผนภาพ/กราฟ/ตาราง/วงจร** ในรูปภาพประกอบจึงจะเข้าใจและทำโจทย์ได้
    - ตั้ง "requires_image": false หากข้อความโจทย์ที่คัดลอกมาสมบูรณ์ในตัวเองและสามารถทำได้โดย **ไม่ต้องดูรูป**
@@ -15704,12 +15442,6 @@ SEARCH:
      * "batch_status.next_start_question": เลขข้อ/จุดเริ่มต้นถัดไป
      * "batch_status.covered_summary": สรุปช่วงรูปและข้อที่คัดลอกไปแล้วในรอบนี้
      * "batch_status.continuation_note": คำแนะนำสั้นๆ สำหรับรอบถัดไป
-
-[กฎเหล็กความถูกต้องของ JSON (ห้ามผิดพลาดเด็ดขาด)]:
-- ตอบกลับเป็น JSON Object ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น ห้ามมีข้อความเกริ่นนำ คำอธิบายนอก JSON คอมเมนต์ หรือ comma เกินท้ายรายการ
-- ห้ามขึ้นบรรทัดใหม่ดิบๆ กลางสตริง JSON (ต้องใช้ \\n เท่านั้น) และห้ามใช้เครื่องหมาย " ซ้อนในข้อความโดยไม่ escape (แนะนำให้ใช้ '...' แทน)
-- สัญลักษณ์ LaTeX/KaTeX ทุกตัวในสตริง JSON ต้อง escape backslash เป็น \\\\ เสมอ (เช่น \\\\dfrac, \\\\sqrt, \\\\left|, \\\\right|, \\\\{, \\\\})
-- ค่าใน "correct" และ "wrong" ต้องเป็น String เสมอ (แม้คำตอบเป็นตัวเลข เช่น 35 หรือ 0 ให้เขียน "35" หรือ "0")
 
 **ตอบกลับเป็น JSON Object ดิบเท่านั้น**:
 {
@@ -15753,7 +15485,6 @@ SEARCH:
 1. เริ่มคัดลอกต่อจากจุดที่ค้างไว้ทันที (ห้ามคัดลอกข้อที่ทำไปแล้วซ้ำอีก)
 2. ระบุ "requires_image", "origin_image_index", "origin_page", "origin_label", "has_answer_image", "answer_image_index", "answer_page", "answer_label", "q", "correct", "wrong", "exp" ตามรูปแบบเดิมทุกประการ
 3. หากรอบนี้คัดลอกจนถึงข้อสุดท้ายของรูปทั้งหมดแล้ว ให้ตั้ง "batch_status.has_more": false แต่หากยังไม่หมด ให้ตั้ง "batch_status.has_more": true พร้อมระบุพิกัดเริ่มต่อในรอบถัดไป
-4. ตอบเป็น JSON Object ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น Escape backslash ใน LaTeX เป็น \\\\ ห้ามขึ้นบรรทัดใหม่ดิบกลางสตริง ห้ามมี comma เกินท้าย และค่า "correct"/"wrong" ต้องเป็น String เสมอ
 
 **ตอบกลับเป็น JSON Object ดิบเท่านั้น**:
 {
@@ -15822,234 +15553,6 @@ SEARCH:
         continuationNote: "",
         batchLogs: []
       };
-    }
-
-    // =========================================================================
-    // ตัวแยกและซ่อม JSON อัจฉริยะ (รองรับสมการ LaTeX ซับซ้อน/ข้อความนอกบล็อก/Quote ซ้อน)
-    // =========================================================================
-    function ceFindBalancedJsonSpan(text, startIdx) {
-      if (!text || startIdx < 0 || startIdx >= text.length) return null;
-      const openCh = text[startIdx];
-      if (openCh !== '{' && openCh !== '[') return null;
-      const closeCh = openCh === '{' ? '}' : ']';
-      let depth = 0;
-      let inString = false;
-      for (let i = startIdx; i < text.length; i++) {
-        const ch = text[i];
-        if (inString) {
-          if (ch === '\\') {
-            i++;
-            continue;
-          }
-          if (ch === '"') {
-            let look = i + 1;
-            while (look < text.length && /\s/.test(text[look])) look++;
-            const nextNonWs = look < text.length ? text[look] : '';
-            if (nextNonWs === '' || nextNonWs === ':' || nextNonWs === '}' || nextNonWs === ']' || nextNonWs === ',') {
-              inString = false;
-            }
-          }
-          continue;
-        }
-        if (ch === '"') {
-          inString = true;
-        } else if (ch === openCh) {
-          depth++;
-        } else if (ch === closeCh) {
-          depth--;
-          if (depth === 0) {
-            return text.slice(startIdx, i + 1);
-          }
-        }
-      }
-      return text.slice(startIdx);
-    }
-
-    function ceSanitizeJsonStringLiterals(src) {
-      if (!src || typeof src !== 'string') return src || '';
-      let out = '';
-      let inString = false;
-      const len = src.length;
-      const latexFollowsN = /^(?:eq\b|e\b|ot\b|otin\b|abla\b|atural\b|ewline\b|exists\b|u\b|i\b|parallel\b|mid\b|leq\b|geq\b|sim\b|subseteq\b|cong\b|approx\b)/;
-
-      for (let i = 0; i < len; i++) {
-        const ch = src[i];
-        if (!inString) {
-          if (ch === '"') {
-            inString = true;
-            out += ch;
-          } else if (ch === ',') {
-            let look = i + 1;
-            while (look < len && /\s/.test(src[look])) look++;
-            if (look < len && (src[look] === '}' || src[look] === ']')) {
-              continue;
-            }
-            out += ch;
-          } else {
-            out += ch;
-          }
-          continue;
-        }
-
-        if (ch === '\r') {
-          if (src[i + 1] !== '\n') out += '\\n';
-          continue;
-        }
-        if (ch === '\n') {
-          out += '\\n';
-          continue;
-        }
-        if (ch === '\t') {
-          out += '\\t';
-          continue;
-        }
-        if (ch === '\\') {
-          const next = src[i + 1];
-          if (next === undefined) {
-            out += '\\\\';
-            continue;
-          }
-          if (next === '\\') {
-            out += '\\\\';
-            i++;
-            continue;
-          }
-          if (next === '"' || next === '/') {
-            out += '\\' + next;
-            i++;
-            continue;
-          }
-          if (next === 'u') {
-            const hex = src.slice(i + 2, i + 6);
-            if (/^[0-9a-fA-F]{4}$/.test(hex)) {
-              out += '\\u' + hex;
-              i += 5;
-              continue;
-            }
-            out += '\\\\';
-            continue;
-          }
-          if (next === 'n') {
-            if (latexFollowsN.test(src.slice(i + 2))) {
-              out += '\\\\';
-            } else {
-              out += '\\n';
-              i++;
-            }
-            continue;
-          }
-          if (next === 'r' || next === 't' || next === 'f' || next === 'b') {
-            const after = src[i + 2];
-            if (after && /[a-zA-Z]/.test(after)) {
-              out += '\\\\';
-            } else {
-              out += '\\' + next;
-              i++;
-            }
-            continue;
-          }
-          out += '\\\\';
-          continue;
-        }
-        if (ch === '"') {
-          let look = i + 1;
-          while (look < len && /\s/.test(src[look])) look++;
-          const nextNonWs = look < len ? src[look] : '';
-          if (nextNonWs === '' || nextNonWs === ':' || nextNonWs === '}' || nextNonWs === ']' || nextNonWs === ',') {
-            inString = false;
-            out += '"';
-          } else {
-            out += '\\"';
-          }
-          continue;
-        }
-        out += ch;
-      }
-      return out;
-    }
-
-    function ceLineQuoteFallbackRepair(str) {
-      return str.split('\n').map(line => {
-        const match = line.match(/^(\s*"[a-zA-Z0-9_]+"\s*:\s*")(.*)("(?:\s*,|\s*)?$)/);
-        if (match) {
-          let middle = match[2]
-            .replace(/\\"/g, '__TEMP_ESC_QUOTE__')
-            .replace(/"/g, '\\"')
-            .replace(/__TEMP_ESC_QUOTE__/g, '\\"');
-          return match[1] + middle + match[3];
-        }
-        const arrItemMatch = line.match(/^(\s*")(.*)("(?:\s*,|\s*)?$)/);
-        if (arrItemMatch && !line.includes(':')) {
-          let middle = arrItemMatch[2]
-            .replace(/\\"/g, '__TEMP_ESC_QUOTE__')
-            .replace(/"/g, '\\"')
-            .replace(/__TEMP_ESC_QUOTE__/g, '\\"');
-          return arrItemMatch[1] + middle + arrItemMatch[3];
-        }
-        return line;
-      }).join('\n');
-    }
-
-    function ceRobustJsonParse(raw, options = {}) {
-      if (!raw || typeof raw !== 'string' || !raw.trim()) {
-        throw new Error("ไม่มีข้อมูล JSON");
-      }
-      const preferArray = Boolean(options.expectArray);
-      const trimmed = raw.trim();
-      const candidates = [];
-
-      // 1. ดึงข้อความจาก Code Fence ```json ... ``` (แม้มีคำเกริ่นนำ/สรุปนอกกรอบ)
-      const fenceRegex = /```(?:json)?\s*([\s\S]*?)```/gi;
-      let fenceMatch;
-      while ((fenceMatch = fenceRegex.exec(trimmed)) !== null) {
-        const block = (fenceMatch[1] || '').trim();
-        if (block) candidates.push(block);
-      }
-
-      // 2. ข้อความที่ตัดกรอบหัว-ท้ายแบบเดิม
-      const stripped = trimmed.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-      if (stripped) candidates.push(stripped);
-
-      // 3. สแกนหา JSON span ที่สมดุลจากทั้งข้อความ (ป้องกัน { } ในข้อความอธิบายท้าย/หน้าหลุดเข้ามา)
-      const scanPool = [...candidates];
-      scanPool.forEach(txt => {
-        const firstObj = txt.indexOf('{');
-        const firstArr = txt.indexOf('[');
-        const order = preferArray ? [firstArr, firstObj] : (firstObj !== -1 && (firstArr === -1 || firstObj < firstArr) ? [firstObj, firstArr] : [firstArr, firstObj]);
-        order.forEach(idx => {
-          if (idx !== -1) {
-            const span = ceFindBalancedJsonSpan(txt, idx);
-            if (span) candidates.push(span);
-          }
-        });
-      });
-
-      const uniqueCandidates = Array.from(new Set(candidates.filter(Boolean)));
-      let lastErr = null;
-
-      for (const cand of uniqueCandidates) {
-        // ลอง parse ตรงๆ
-        try {
-          return JSON.parse(cand);
-        } catch (e1) {
-          lastErr = e1;
-        }
-        // ลองซ่อม escape / newline / trailing comma / quote ด้วย state machine
-        const sanitized = ceSanitizeJsonStringLiterals(cand);
-        try {
-          return JSON.parse(sanitized);
-        } catch (e2) {
-          lastErr = e2;
-        }
-        // ลองซ่อม quote รายบรรทัดเพิ่ม
-        try {
-          return JSON.parse(ceLineQuoteFallbackRepair(sanitized));
-        } catch (e3) {
-          lastErr = e3;
-        }
-      }
-
-      throw new Error(`รูปแบบ JSON ไม่สมบูรณ์ (${lastErr ? lastErr.message : 'ไม่สามารถอ่านโครงสร้าง JSON ได้'})`);
     }
 
     // =========================================================================
@@ -16451,10 +15954,6 @@ SEARCH:
       buildCopyExamPrompts();
       const box = document.getElementById('cePromptBox');
       if (!box) return;
-      if (typeof safeCopyToClipboard === 'function') {
-        safeCopyToClipboard(box.value, box, "📋 ก๊อปปี้ Prompt โหมดคัดลอกโจทย์เรียบร้อย!");
-        return;
-      }
       navigator.clipboard.writeText(box.value).then(() => {
         showToast("📋 ก๊อปปี้ Prompt โหมดคัดลอกโจทย์เรียบร้อย!");
       }).catch(() => {
@@ -16473,35 +15972,9 @@ SEARCH:
     }
 
     function normalizeCeQuestionItem(item, idNum) {
-      if (!item || typeof item !== 'object') {
-        throw new Error(`ข้อที่ ${idNum}: โครงสร้างข้อสอบไม่ใช่ Object`);
-      }
-      const rawQ = item.q ?? item.question ?? item.problem ?? item.question_text ?? item.text ?? "";
-      const qTxt = cleanAiArtifacts(String(rawQ)).trim();
-
-      const rawOptions = Array.isArray(item.choices) ? item.choices : (Array.isArray(item.options) ? item.options : null);
-      let rawCorrect = item.correct ?? item.answer ?? item.correct_answer ?? item.ans;
-      if ((rawCorrect === undefined || rawCorrect === null || String(rawCorrect).trim() === "") &&
-          rawOptions && typeof item.correctIndex === 'number' && rawOptions[item.correctIndex] !== undefined) {
-        rawCorrect = rawOptions[item.correctIndex];
-      }
-      const correctTxt = rawCorrect !== undefined && rawCorrect !== null ? cleanAiArtifacts(String(rawCorrect)).trim() : "";
-
-      if (!qTxt) {
-        throw new Error(`ข้อที่ ${idNum}: ไม่พบข้อความคำถาม (ฟิลด์ "q")`);
-      }
-      if (!correctTxt) {
-        throw new Error(`ข้อที่ ${idNum}: ไม่พบคำตอบที่ถูกต้อง (ฟิลด์ "correct")`);
-      }
-
-      let wrongArr = [];
-      if (Array.isArray(item.wrong)) {
-        wrongArr = item.wrong.map(w => cleanAiArtifacts(String(w ?? "")).trim()).filter(Boolean);
-      } else if (rawOptions) {
-        wrongArr = rawOptions
-          .map(w => cleanAiArtifacts(String(w ?? "")).trim())
-          .filter(w => w && w !== correctTxt);
-      }
+      const qTxt = cleanAiArtifacts(String(item.q ?? item.question ?? ""));
+      const correctTxt = cleanAiArtifacts(String(item.correct ?? ""));
+      const wrongArr = Array.isArray(item.wrong) ? item.wrong.map(w => cleanAiArtifacts(String(w ?? ""))).filter(Boolean) : [];
       const choices = shuffleChoicesArray([correctTxt, ...wrongArr]);
       const oImgIdx = parseInt(item.origin_image_index ?? item.image_index ?? item.source_image_index, 10);
       const aImgIdx = parseInt(item.answer_image_index ?? item.solution_image_index, 10);
@@ -16524,9 +15997,6 @@ SEARCH:
         (item.answer_label && String(item.answer_label).trim() !== "")
       );
 
-      const rawExp = item.exp ?? item.explanation ?? item.solution ?? item.full_solution ?? "ไม่มีคำอธิบาย";
-      const expStr = Array.isArray(rawExp) ? rawExp.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join('\n') : String(rawExp);
-
       return {
         id: idNum,
         q: qTxt,
@@ -16534,7 +16004,7 @@ SEARCH:
         wrong: wrongArr,
         choices,
         correctIndex: choices.indexOf(correctTxt),
-        exp: cleanAiArtifacts(expStr),
+        exp: cleanAiArtifacts(String(item.exp ?? item.explanation ?? "ไม่มีคำอธิบาย")),
         requires_image: reqImg,
         origin_image_index: (!isNaN(oImgIdx) && oImgIdx > 0) ? oImgIdx : null,
         origin_page: item.origin_page ?? item.page ?? item.source_page ?? null,
@@ -16546,48 +16016,30 @@ SEARCH:
       };
     }
 
-    function extractCeQuestionsAndStatus(parsed) {
+    function processCeJsonRaw(raw, appendMode = false) {
+      if (!raw || !raw.trim()) throw new Error("ไม่มีข้อมูล JSON");
+      const parsed = parseJsonFlexible(raw);
       let rawQuestions = [];
       let bStatus = null;
 
       if (Array.isArray(parsed)) {
         rawQuestions = parsed;
       } else if (parsed && typeof parsed === 'object') {
+        rawQuestions = Array.isArray(parsed.questions) ? parsed.questions : (Array.isArray(parsed.items) ? parsed.items : (parsed.q ? [parsed] : []));
         bStatus = parsed.batch_status || parsed.status || null;
-        if (Array.isArray(parsed.questions)) rawQuestions = parsed.questions;
-        else if (Array.isArray(parsed.items)) rawQuestions = parsed.items;
-        else if (Array.isArray(parsed.exercises)) rawQuestions = parsed.exercises;
-        else if (Array.isArray(parsed.problems)) rawQuestions = parsed.problems;
-        else if (Array.isArray(parsed.quiz)) rawQuestions = parsed.quiz;
-        else if (Array.isArray(parsed.exam)) rawQuestions = parsed.exam;
-        else if (Array.isArray(parsed.data)) rawQuestions = parsed.data;
-        else if (parsed.data && typeof parsed.data === 'object') {
-          const inner = parsed.data;
-          bStatus = bStatus || inner.batch_status || inner.status || null;
-          rawQuestions = inner.questions || inner.items || inner.exercises || inner.problems || [];
-        } else if (parsed.q !== undefined || parsed.question !== undefined || parsed.problem !== undefined) {
-          rawQuestions = [parsed];
-        }
       }
-      return { rawQuestions, bStatus };
-    }
-
-    function processCeJsonRaw(raw, appendMode = false) {
-      if (!raw || !raw.trim()) throw new Error("ไม่มีข้อมูล JSON");
-      const parsed = ceRobustJsonParse(raw);
-      const { rawQuestions, bStatus } = extractCeQuestionsAndStatus(parsed);
 
       if (!Array.isArray(rawQuestions) || rawQuestions.length === 0) {
-        throw new Error('รหัส JSON ไม่ตรงโครงสร้าง: ไม่พบรายการโจทย์ ("questions") หรือคำถาม ("q")');
+        throw new Error("ไม่พบรายการโจทย์ (questions) ใน JSON");
       }
-
-      const startLen = appendMode ? ceFormData.questions.length : 0;
-      const normalizedNew = rawQuestions.map((item, idx) => normalizeCeQuestionItem(item, startLen + idx + 1));
 
       if (!appendMode) {
         ceFormData.questions = [];
         ceFormData.batchState = createDefaultCeBatchState();
       }
+
+      const startLen = ceFormData.questions.length;
+      const normalizedNew = rawQuestions.map((item, idx) => normalizeCeQuestionItem(item, startLen + idx + 1));
       ceFormData.questions = [...ceFormData.questions, ...normalizedNew];
 
       const roundDone = ceFormData.batchState.currentRound || 1;
@@ -16621,109 +16073,30 @@ SEARCH:
       }
     }
 
-    function runCeJsonImportWithFeedback(rawText, appendMode = false) {
-      try {
-        processCeJsonRaw(rawText, appendMode);
-      } catch (err) {
-        const bSaved = document.getElementById('ceBadgeSaved');
-        if (bSaved) {
-          bSaved.innerText = `❌ รหัส JSON มีปัญหา: ${err.message}`;
-          bSaved.className = "text-[#a4422e] font-black";
-        }
-        showToast(`❌ รหัส JSON มีปัญหา: ${err.message}`);
-        alert(`❌ รหัส JSON ที่ได้จาก AI มีปัญหา (โจทย์จึงไม่ขึ้น):\n${err.message}\n\nคำแนะนำ: ตรวจสอบว่ารหัส JSON จาก AI คัดลอกมาครบทั้งก้อน {...} หรือกดให้ AI เจนใหม่อีกครั้ง`);
-      }
-    }
-
-    function handleCeJsonBoxInput() {
-      const box = document.getElementById('ceJsonBox');
-      if (!box) return;
-      const raw = box.value.trim();
-      const bSaved = document.getElementById('ceBadgeSaved');
-
-      if (!raw) {
-        if (ceFormData.questions.length === 0 && bSaved) {
-          bSaved.innerText = "❌ ยังไม่มีโจทย์ที่คัดลอก";
-          bSaved.className = "text-[#a4422e] font-bold";
-        }
-        return;
-      }
-
-      const isAppendPending = ceFormData.questions.length > 0 && ceFormData.batchState.hasMore && !ceFormData.batchState.isCompleted;
-      if (isAppendPending) {
-        try {
-          const parsed = ceRobustJsonParse(raw);
-          const { rawQuestions } = extractCeQuestionsAndStatus(parsed);
-          if (!Array.isArray(rawQuestions) || rawQuestions.length === 0) {
-            throw new Error('ไม่พบรายการโจทย์ ("questions")');
-          }
-          if (bSaved) {
-            bSaved.innerText = `⏳ พบรอบถัดไป (${rawQuestions.length} ข้อ) — กดปุ่ม "💾 บันทึกจากช่องข้อความด้านขวา" เพื่อต่อท้าย`;
-            bSaved.className = "text-[#bc6c25] font-black";
-          }
-        } catch (err) {
-          if (bSaved) {
-            bSaved.innerText = `❌ รหัส JSON มีปัญหา: ${err.message}`;
-            bSaved.className = "text-[#a4422e] font-black";
-          }
-        }
-        return;
-      }
-
-      try {
-        processCeJsonRaw(raw, false);
-      } catch (err) {
-        if (bSaved) {
-          bSaved.innerText = `❌ รหัส JSON มีปัญหา: ${err.message}`;
-          bSaved.className = "text-[#a4422e] font-black";
-        }
-      }
-    }
-
     async function pasteAndSaveCeJson(appendMode = false) {
       const box = document.getElementById('ceJsonBox');
       if (!box) return;
-
-      let clipText = null;
-      let clipboardError = null;
-
-      if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
-        try {
-          clipText = await navigator.clipboard.readText();
-        } catch (err) {
-          clipboardError = err;
+      try {
+        const text = await navigator.clipboard.readText();
+        if (!text || !text.trim()) {
+          return showToast("⚠️ คลิปบอร์ดว่างเปล่า");
         }
-      } else {
-        clipboardError = new Error("Clipboard API ไม่พร้อมใช้งาน");
+        box.value = text;
+        processCeJsonRaw(text, appendMode);
+      } catch (err) {
+        alert("กรุณาใช้ Ctrl+V วางในช่องข้อความ แล้วกด 'บันทึกจากช่องข้อความด้านขวา': " + err.message);
       }
-
-      if (clipboardError) {
-        if (typeof smartPasteIntoTextarea === 'function') {
-          await smartPasteIntoTextarea(box, {
-            clearFirst: true,
-            onAfterText: (txt) => runCeJsonImportWithFeedback(txt, appendMode)
-          });
-          return;
-        }
-        alert(`⚠️ เบราว์เซอร์ไม่อนุญาตให้อ่านคลิปบอร์ดอัตโนมัติ (${clipboardError.message})\nกรุณากด Ctrl+V วางในช่องข้อความด้านขวา แล้วกด "💾 บันทึกจากช่องข้อความด้านขวา"`);
-        box.focus();
-        return;
-      }
-
-      if (!clipText || !clipText.trim()) {
-        showToast("⚠️ คลิปบอร์ดว่างเปล่า กรุณาก๊อปปี้รหัส JSON ก่อนกดวาง");
-        return;
-      }
-
-      box.value = clipText;
-      runCeJsonImportWithFeedback(clipText, appendMode);
     }
 
     function applyCeJsonBoxManually() {
       const box = document.getElementById('ceJsonBox');
       if (!box || !box.value.trim()) return alert("ช่อง JSON ยังว่างอยู่ครับ");
       const shouldAppend = ceFormData.questions.length > 0 && ceFormData.batchState.hasMore && !ceFormData.batchState.isCompleted;
-      runCeJsonImportWithFeedback(box.value, shouldAppend);
+      try {
+        processCeJsonRaw(box.value, shouldAppend);
+      } catch (err) {
+        alert("รูปแบบ JSON ผิดพลาด: " + err.message);
+      }
     }
 
     function markCeBatchCompleteManually() {
@@ -16739,7 +16112,6 @@ SEARCH:
     function clearCeJsonBox() {
       const box = document.getElementById('ceJsonBox');
       if (box) box.value = "";
-      updateCeBadges();
     }
 
     function resetCopyExamDefaults(askConfirm = true) {
@@ -17138,6 +16510,7 @@ SEARCH:
         }
       }
 
+      // คัดกรองและสร้าง HTML โจทย์ (มีข้อความนำหน้าและต่อท้ายคนละสี + ปุ่มกดดูรูปโจทย์ทั้งตอนทำและตอนเฉลย)
       const rendered = renderCeQuestionWithScreeningHtml(q, imgs, {
         includeAnswerDetail: false,
         clickableSuffix: true
@@ -17288,6 +16661,7 @@ SEARCH:
 
       const info = screenCeQuestionMedia(q, imgs, q.id, { includeAnswerDetail: true });
 
+      // ปุ่มกดดูรูปของโจทย์ในตอนเฉลย (ให้ดูรูปโจทย์แบบกดดูได้ทั้งตอนทำและตอนเฉลย)
       let questionMediaHtml = "";
       if (info.hasOriginImg) {
         questionMediaHtml = `
@@ -17302,6 +16676,7 @@ SEARCH:
         `;
       }
 
+      // เตรียมลิงก์/ปุ่มเปิดดูรูปเฉลย (เห็นเฉพาะหลังตอบแล้วเท่านั้น)
       const ansImgIdx = info.answerImgIdx;
       const ansLabelParts = [];
       if (q.answer_label) ansLabelParts.push(q.answer_label);
@@ -17612,120 +16987,11 @@ SEARCH:
     }
 
     // =========================================================================
-    // HOOKS เชื่อมโหมด 4 & อัปเกรดระบบแยก Error คลิปบอร์ด/JSON ครบทุกโหมด
+    // HOOKS เชื่อมโหมด 4 & แก้จุดเชื่อมต่อข้ามบล็อกอย่างปลอดภัย
     // =========================================================================
     (function installCopyExamAndSystemHooks() {
       if (window.__copyExamHooksInstalled) return;
       window.__copyExamHooksInstalled = true;
-
-      // 0. อัปเกรดตัวแปลง JSON กลางให้รองรับ LaTeX และโครงสร้างซับซ้อนทั้งโหมด 1, 2, 3 และ 4
-      if (typeof window.parseJsonFlexible === 'function' && !window.parseJsonFlexible.__patchedCe36) {
-        const origParseFlex = window.parseJsonFlexible;
-        const patchedParseFlex = function(raw) {
-          try {
-            return ceRobustJsonParse(raw, { expectArray: false });
-          } catch (robustErr) {
-            try {
-              return origParseFlex(raw);
-            } catch (_) {
-              throw robustErr;
-            }
-          }
-        };
-        patchedParseFlex.__patchedCe36 = true;
-        window.parseJsonFlexible = patchedParseFlex;
-      }
-
-      if (typeof window.bulletproofJsonParse === 'function' && !window.bulletproofJsonParse.__patchedCe36) {
-        const origBulletproof = window.bulletproofJsonParse;
-        const patchedBulletproof = function(raw) {
-          try {
-            return ceRobustJsonParse(raw, { expectArray: true });
-          } catch (robustErr) {
-            try {
-              return origBulletproof(raw);
-            } catch (_) {
-              throw robustErr;
-            }
-          }
-        };
-        patchedBulletproof.__patchedCe36 = true;
-        window.bulletproofJsonParse = patchedBulletproof;
-      }
-
-      // แยก Error การอ่านคลิปบอร์ดออกจาก Error ของ JSON ในโหมด 1 และ โหมด 2 ด้วย
-      const createSafePasteAndSave = (boxId, onSaveFn, badgeId = null) => {
-        return async function(...args) {
-          const box = document.getElementById(boxId);
-          if (!box) return;
-          let clipText = null;
-          let clipErr = null;
-          if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
-            try {
-              clipText = await navigator.clipboard.readText();
-            } catch (e) {
-              clipErr = e;
-            }
-          } else {
-            clipErr = new Error("Clipboard API ไม่พร้อมใช้งาน");
-          }
-
-          if (clipErr) {
-            if (typeof smartPasteIntoTextarea === 'function') {
-              await smartPasteIntoTextarea(box, {
-                clearFirst: true,
-                onAfterText: () => onSaveFn(...args)
-              });
-              return;
-            }
-            alert(`⚠️ เบราว์เซอร์ไม่อนุญาตให้อ่านคลิปบอร์ดอัตโนมัติ (${clipErr.message})\nกรุณากด Ctrl+V วางในช่องข้อความโดยตรง`);
-            box.focus();
-            return;
-          }
-
-          if (!clipText || !clipText.trim()) {
-            showToast("⚠️ คลิปบอร์ดว่างเปล่า กรุณาก๊อปปี้รหัส JSON ก่อนครับ");
-            return;
-          }
-          box.value = clipText;
-          try {
-            onSaveFn(...args);
-          } catch (saveErr) {
-            if (badgeId) {
-              const badge = document.getElementById(badgeId);
-              if (badge) {
-                badge.innerText = `❌ รหัส JSON มีปัญหา: ${saveErr.message}`;
-                badge.className = "text-[#a4422e] font-black";
-              }
-            }
-            alert(`❌ รหัส JSON ที่นำมาวางมีปัญหา:\n${saveErr.message}`);
-          }
-        };
-      };
-
-      if (typeof window.pasteAndSaveEpR1 === 'function' && typeof window.saveEpR1FromBox === 'function') {
-        window.pasteAndSaveEpR1 = createSafePasteAndSave('epJsonR1Box', () => window.saveEpR1FromBox(false), 'epBadgeR1Saved');
-      }
-      if (typeof window.pasteAndSaveEpR2 === 'function' && typeof window.saveEpR2FromBox === 'function') {
-        window.pasteAndSaveEpR2 = createSafePasteAndSave('epJsonR2Box', () => window.saveEpR2FromBox(false), 'epBadgeR2Saved');
-      }
-      if (typeof window.pasteAndSaveEpR3 === 'function' && typeof window.saveEpR3FromBox === 'function') {
-        window.pasteAndSaveEpR3 = createSafePasteAndSave('epJsonR3Box', () => window.saveEpR3FromBox(false), 'epBadgeR3Saved');
-      }
-      if (typeof window.pasteAndSaveStories === 'function' && typeof window.saveStoriesFromJson === 'function') {
-        window.pasteAndSaveStories = createSafePasteAndSave('jsonStoryBox', () => window.saveStoriesFromJson(), 'badgeStorySaved');
-      }
-      if (typeof window.pasteAndSaveCloze === 'function' && typeof window.saveClozeCards === 'function') {
-        window.pasteAndSaveCloze = createSafePasteAndSave('jsonClozeBox', () => window.saveClozeCards(), 'badgeClozeSaved');
-      }
-      if (typeof window.pasteAndSaveRound === 'function' && typeof window.saveJsonToRound === 'function') {
-        window.pasteAndSaveRound = async function(roundKey) {
-          const boxId = roundKey === 'round1' ? 'jsonRound1Box' : 'jsonRound2Box';
-          const badgeId = roundKey === 'round1' ? 'badgeRound1Saved' : 'badgeRound2Saved';
-          const runner = createSafePasteAndSave(boxId, () => window.saveJsonToRound(roundKey), badgeId);
-          return runner();
-        };
-      }
 
       const activeBtnCls = "flex-1 min-w-[160px] bg-[#606c38] text-[#fefae0] font-black py-2.5 px-3 rounded-xl text-xs sm:text-sm transition shadow-xs border border-[#4d572d]";
       const idleBtnCls = "flex-1 min-w-[160px] bg-white/85 hover:bg-white text-[#42392e] border border-[#cfc3af] font-black py-2.5 px-3 rounded-xl text-xs sm:text-sm transition shadow-xs";
@@ -17862,6 +17128,7 @@ SEARCH:
           document.getElementById('inspectMismatchBanner')?.classList.add('hidden');
           document.getElementById('inspectChoiceEditHint')?.classList.remove('hidden');
 
+          // แสดงหน้าตรวจรูปภาพคู่ (รูปโจทย์ + รูปเฉลย) ใน #inspectImageSection
           if (imgSection) {
             imgSection.classList.remove('hidden');
             if (canvasEl) canvasEl.classList.add('hidden');
@@ -17954,6 +17221,7 @@ SEARCH:
             `;
           }
 
+          // แสดงตัวโจทย์พร้อมข้อความนำหน้า & ต่อท้ายสีที่แตกต่างกันชัดเจน
           const renderedQ = renderCeQuestionWithScreeningHtml(q, imgs, {
             includeAnswerDetail: true,
             clickableSuffix: false
@@ -18285,7 +17553,7 @@ SEARCH:
       document.addEventListener('fullscreenchange', syncFullscreenClass);
       document.addEventListener('webkitfullscreenchange', syncFullscreenClass);
 
-      // 11. Boot โหมด 4 และผูก input listener ให้ #ceJsonBox เมื่อโหลดหน้าเว็บ
+      // 11. Boot โหมด 4 เมื่อโหลดหน้าเว็บ
       const bootCopyExam = () => {
         try {
           const raw = localStorage.getItem("AI_QUIZ_LOCAL_FORM_STATE");
@@ -18302,13 +17570,6 @@ SEARCH:
             }
           }
         } catch (_) {}
-
-        const ceBoxEl = document.getElementById('ceJsonBox');
-        if (ceBoxEl && ceBoxEl.dataset.ceInputBound !== 'true') {
-          ceBoxEl.dataset.ceInputBound = 'true';
-          ceBoxEl.addEventListener('input', handleCeJsonBoxInput);
-        }
-
         renderCeGalleryThumbnails();
         buildCopyExamPrompts();
         updateCeBadges();
