@@ -2823,11 +2823,17 @@
           </div>
           <div class="flex flex-wrap items-center justify-between gap-1">
             <span class="text-[11px] font-bold text-[#716556]">ตัวเลือก &amp; คำตอบ:</span>
-            <span id="inspectChoiceEditHint" class="hidden text-[10px] font-black text-[#344622] bg-[#e6ede1] px-2 py-0.5 rounded-md border border-[#c4d6bc]">✏️ คลิกที่ตัวเลือกเพื่อเลือกเป็นเฉลยที่ถูกใหม่ได้เอง</span>
+            <span id="inspectChoiceEditHint" class="hidden text-[10px] font-black text-[#344622] bg-[#e6ede1] px-2 py-0.5 rounded-md border border-[#c4d6bc]">✏️ กด "แก้ช้อยส์" เพื่อแก้ไขข้อความ หรือกดที่ตัวเลือกเพื่อตั้งเป็นเฉลยที่ถูกใหม่</span>
           </div>
           <div id="inspectChoicesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
-          <div class="p-3 bg-[#eef2e6] border border-[#c4d6bc] rounded-xl text-xs text-[#213726] leading-relaxed">
-            <span class="font-bold">คำอธิบาย:</span> <span id="inspectExpText"></span>
+          <div id="inspectExpBox" class="p-3 bg-[#eef2e6] border border-[#c4d6bc] rounded-xl text-xs text-[#213726] leading-relaxed space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold">คำอธิบาย:</span>
+              <button type="button" id="btnDeleteInspectExp" onclick="deleteCurrentInspectedExplanation()" class="bg-[#faebe6] hover:bg-[#f3d9d2] text-[#8c3a27] border border-[#e8c2ba] font-bold px-2.5 py-1 rounded-lg text-[11px] transition flex items-center gap-1 shadow-2xs disabled:opacity-45 disabled:cursor-not-allowed">
+                🗑️ ลบอธิบายเฉลย
+              </button>
+            </div>
+            <div id="inspectExpText"></div>
           </div>
         </div>
       </div>
@@ -11630,15 +11636,18 @@ SEARCH:
     }
 
     // =========================================================================
-    // ระบบเลือกช้อยส์ถูกใหม่ได้เองใน Inspector + ตรวจจับเฉลยไม่ตรงอธิบาย (ครบทั้ง 3 โหมด)
+    // ระบบแก้ช้อยส์ + เลือกช้อยส์ถูกใหม่ + ลบข้อ + ลบอธิบายเฉลยใน Inspector (ครบทุกโหมด)
     // =========================================================================
     const INSPECT_MCQ_SETS = new Set([
       'round1', 'round2', 'ep_round1', 'ep_steps', 'ep_similar', 'ep_final', 're_practice', 're_real'
     ]);
 
     function getMutableInspectorItem(setKey, idx) {
-      if (setKey === 'round1' || setKey === 'round2') {
+      if (setKey === 'round1' || setKey === 'round2' || setKey === 'cloze') {
         return (typeof currentFormQuizSets !== 'undefined' && currentFormQuizSets[setKey]) ? currentFormQuizSets[setKey][idx] : null;
+      }
+      if (setKey === 'story' || setKey === 'stories') {
+        return (typeof currentFormStories !== 'undefined') ? currentFormStories[idx] : null;
       }
       if (setKey === 'ep_round1' || setKey === 'ep_final') {
         return (typeof epFormData !== 'undefined') ? epFormData.round1Question : null;
@@ -11655,8 +11664,14 @@ SEARCH:
         }
         return null;
       }
+      if (setKey === 'ep_formulas') {
+        return (typeof epFormData !== 'undefined' && epFormData.formulas) ? epFormData.formulas[idx] : null;
+      }
       if (setKey === 'ep_similar') {
         return (typeof epFormData !== 'undefined' && epFormData.similarQuestions) ? epFormData.similarQuestions[idx] : null;
+      }
+      if (setKey === 're_articles') {
+        return reFormData.articles ? reFormData.articles[idx] : null;
       }
       if (setKey === 're_practice') {
         const keys = Object.keys(reFormData.practiceByArticle || {}).sort((a, b) => Number(a) - Number(b));
@@ -11680,42 +11695,69 @@ SEARCH:
       if (setKey === 'round1') {
         const box = document.getElementById('jsonRound1Box');
         if (box && typeof currentFormQuizSets !== 'undefined') {
-          box.value = JSON.stringify(currentFormQuizSets.round1 || [], null, 2);
+          const list = currentFormQuizSets.round1 || [];
+          box.value = list.length > 0 ? JSON.stringify(list, null, 2) : "";
         }
         if (typeof updateAllStepBadges === 'function') updateAllStepBadges();
       } else if (setKey === 'round2') {
         const box = document.getElementById('jsonRound2Box');
         if (box && typeof currentFormQuizSets !== 'undefined') {
-          box.value = JSON.stringify(currentFormQuizSets.round2 || [], null, 2);
+          const list = currentFormQuizSets.round2 || [];
+          box.value = list.length > 0 ? JSON.stringify(list, null, 2) : "";
         }
         if (typeof updateAllStepBadges === 'function') updateAllStepBadges();
         if (typeof refreshClozePromptWithRound2 === 'function') refreshClozePromptWithRound2();
+      } else if (setKey === 'cloze') {
+        const box = document.getElementById('jsonClozeBox');
+        if (box && typeof currentFormQuizSets !== 'undefined') {
+          const list = currentFormQuizSets.cloze || [];
+          box.value = list.length > 0 ? JSON.stringify(list, null, 2) : "";
+        }
+        if (typeof updateAllStepBadges === 'function') updateAllStepBadges();
+      } else if (setKey === 'story' || setKey === 'stories') {
+        const box = document.getElementById('jsonStoryBox');
+        if (box && typeof currentFormStories !== 'undefined') {
+          box.value = currentFormStories.length > 0 ? JSON.stringify(currentFormStories, null, 2) : "";
+        }
+        if (typeof updateAllStepBadges === 'function') updateAllStepBadges();
       } else if (setKey === 'ep_round1' || setKey === 'ep_final') {
         const box = document.getElementById('epJsonR1Box');
-        if (box && typeof epFormData !== 'undefined' && epFormData.round1Question) {
-          box.value = JSON.stringify(epFormData.round1Question, null, 2);
+        if (box && typeof epFormData !== 'undefined') {
+          box.value = epFormData.round1Question ? JSON.stringify(epFormData.round1Question, null, 2) : "";
         }
         if (typeof updateEpBadges === 'function') updateEpBadges();
         if (typeof buildExamPaperPrompts === 'function') buildExamPaperPrompts();
       } else if (setKey === 'ep_steps') {
         const box = document.getElementById('epJsonR2Box');
         if (box && typeof epFormData !== 'undefined') {
-          box.value = JSON.stringify({
-            steps: epFormData.steps || [],
-            extra_practice: epFormData.extraPractice || []
-          }, null, 2);
+          const hasData = (epFormData.steps && epFormData.steps.length > 0) || (epFormData.extraPractice && epFormData.extraPractice.length > 0);
+          box.value = hasData
+            ? JSON.stringify({
+                steps: epFormData.steps || [],
+                extra_practice: epFormData.extraPractice || []
+              }, null, 2)
+            : "";
         }
         if (typeof updateEpBadges === 'function') updateEpBadges();
-      } else if (setKey === 'ep_similar') {
+      } else if (setKey === 'ep_similar' || setKey === 'ep_formulas') {
         const box = document.getElementById('epJsonR3Box');
         if (box && typeof epFormData !== 'undefined') {
-          box.value = JSON.stringify({
-            formula_reminder: epFormData.formulaReminder || "",
-            formulas: epFormData.formulas || [],
-            similar_questions: epFormData.similarQuestions || []
-          }, null, 2);
+          const hasData = (epFormData.formulas && epFormData.formulas.length > 0) || (epFormData.similarQuestions && epFormData.similarQuestions.length > 0);
+          box.value = hasData
+            ? JSON.stringify({
+                formula_reminder: epFormData.formulaReminder || "",
+                formulas: epFormData.formulas || [],
+                similar_questions: epFormData.similarQuestions || []
+              }, null, 2)
+            : "";
         }
         if (typeof updateEpBadges === 'function') updateEpBadges();
+      } else if (setKey === 're_articles') {
+        const box = document.getElementById('reJson1Box');
+        if (box) {
+          box.value = (reFormData.articles && reFormData.articles.length > 0) ? JSON.stringify(reFormData.articles, null, 2) : "";
+        }
+        updateReBadges();
       } else if (setKey === 're_practice') {
         const box = document.getElementById('reJson2Box');
         if (box) {
@@ -11726,22 +11768,24 @@ SEARCH:
               article_title: qs[0]?.article_title || "",
               questions: qs.map(({ _answerMismatch, _articleKey, _qIdx, ...rest }) => rest)
             }));
-          box.value = JSON.stringify(sets, null, 2);
+          box.value = sets.length > 0 ? JSON.stringify(sets, null, 2) : "";
         }
         updateReBadges();
       } else if (setKey === 're_real') {
         const box = document.getElementById('reJson3Box');
         if (box) {
-          box.value = JSON.stringify(
-            (reFormData.realExercises || []).map(({ _answerMismatch, ...rest }) => rest),
-            null,
-            2
-          );
+          const list = reFormData.realExercises || [];
+          box.value = list.length > 0
+            ? JSON.stringify(list.map(({ _answerMismatch, ...rest }) => rest), null, 2)
+            : "";
         }
         updateReBadges();
       }
       if (typeof saveFormToLocalStorage === 'function') saveFormToLocalStorage(false);
     }
+
+    window.getMutableInspectorItem = getMutableInspectorItem;
+    window.syncFormBoxesAfterInspectorEdit = syncFormBoxesAfterInspectorEdit;
 
     function selectNewCorrectChoiceInInspector(choiceIndex) {
       if (typeof inspectingRound === 'undefined' || typeof inspectingIndex === 'undefined') return;
@@ -11769,6 +11813,184 @@ SEARCH:
         showToast(`✅ เปลี่ยนเฉลยข้อที่ถูกเป็น "${String(newCorrect).slice(0, 35)}" เรียบร้อย!`);
       }
     }
+
+    function openChoiceInlineEditorInInspector(choiceIndex) {
+      const editor = document.getElementById(`inspectChoiceEditor-${choiceIndex}`);
+      const inp = document.getElementById(`inspectChoiceEditInput-${choiceIndex}`);
+      if (!editor) return;
+      if (editor.classList.contains('hidden')) {
+        editor.classList.remove('hidden');
+        if (editor.parentElement) editor.parentElement.classList.add('sm:col-span-2');
+        if (inp) {
+          inp.focus();
+          try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (_) {}
+        }
+      } else {
+        closeChoiceInlineEditorInInspector(choiceIndex);
+      }
+    }
+
+    function closeChoiceInlineEditorInInspector(choiceIndex) {
+      const editor = document.getElementById(`inspectChoiceEditor-${choiceIndex}`);
+      const inp = document.getElementById(`inspectChoiceEditInput-${choiceIndex}`);
+      if (!editor) return;
+      editor.classList.add('hidden');
+      if (editor.parentElement) editor.parentElement.classList.remove('sm:col-span-2');
+      if (inp && typeof inspectingRound !== 'undefined' && typeof inspectingIndex !== 'undefined') {
+        const q = getMutableInspectorItem(inspectingRound, inspectingIndex);
+        if (q && Array.isArray(q.choices) && q.choices[choiceIndex] !== undefined) {
+          inp.value = String(q.choices[choiceIndex]);
+        }
+      }
+    }
+
+    function saveEditedChoiceInInspector(choiceIndex, alsoSetAsCorrect = false) {
+      if (typeof inspectingRound === 'undefined' || typeof inspectingIndex === 'undefined') return;
+      if (!INSPECT_MCQ_SETS.has(inspectingRound)) return;
+      const q = getMutableInspectorItem(inspectingRound, inspectingIndex);
+      if (!q) return;
+
+      const inp = document.getElementById(`inspectChoiceEditInput-${choiceIndex}`);
+      const rawVal = inp ? inp.value : "";
+      const newText = typeof cleanAiArtifacts === 'function' ? cleanAiArtifacts(rawVal.trim()) : rawVal.trim();
+      if (!newText) {
+        alert("⚠️ กรุณากรอกข้อความตัวเลือกก่อนบันทึกครับ");
+        if (inp) inp.focus();
+        return;
+      }
+
+      const allChoices = (Array.isArray(q.choices) && q.choices.length > 0)
+        ? [...q.choices]
+        : [q.correct, ...(Array.isArray(q.wrong) ? q.wrong : [])];
+      if (choiceIndex < 0 || choiceIndex >= allChoices.length) return;
+
+      if (typeof q.correctIndex !== 'number' || q.correctIndex < 0 || q.correctIndex >= allChoices.length) {
+        const foundIdx = allChoices.indexOf(q.correct);
+        q.correctIndex = foundIdx !== -1 ? foundIdx : 0;
+      }
+
+      allChoices[choiceIndex] = newText;
+      if (alsoSetAsCorrect || choiceIndex === q.correctIndex) {
+        q.correctIndex = choiceIndex;
+        q.correct = newText;
+      } else {
+        q.correct = allChoices[q.correctIndex];
+      }
+      q.choices = allChoices;
+      q.wrong = allChoices.filter((_, i) => i !== q.correctIndex);
+      delete q._answerMismatch;
+
+      syncFormBoxesAfterInspectorEdit(inspectingRound);
+      if (typeof renderInspectorCurrent === 'function') renderInspectorCurrent();
+      if (typeof showToast === 'function') {
+        showToast(alsoSetAsCorrect
+          ? `✅ แก้ไขช้อยส์และตั้ง "${newText.slice(0, 30)}" เป็นข้อถูกเรียบร้อย!`
+          : `💾 แก้ไขข้อความช้อยส์เรียบร้อย!`);
+      }
+    }
+
+    window.openChoiceInlineEditorInInspector = openChoiceInlineEditorInInspector;
+    window.closeChoiceInlineEditorInInspector = closeChoiceInlineEditorInInspector;
+    window.saveEditedChoiceInInspector = saveEditedChoiceInInspector;
+
+    function updateInspectorExplanationBoxUi() {
+      const expTextEl = document.getElementById('inspectExpText');
+      const delBtn = document.getElementById('btnDeleteInspectExp');
+      if (!expTextEl || !delBtn || typeof inspectingRound === 'undefined') return;
+
+      if (inspectingRound === 're_articles') {
+        delBtn.classList.add('hidden');
+        return;
+      }
+      delBtn.classList.remove('hidden');
+
+      const q = getMutableInspectorItem(inspectingRound, inspectingIndex);
+      if (!q) return;
+
+      let hasExp = false;
+      if (inspectingRound === 'ep_round1' || inspectingRound === 'ep_final') {
+        const sol = q.full_solution;
+        hasExp = Boolean(
+          (Array.isArray(sol) && sol.length > 0) ||
+          (typeof sol === 'string' && sol.trim() !== '') ||
+          (typeof q.exp === 'string' && q.exp.trim() !== '')
+        );
+      } else if (inspectingRound === 'ep_formulas') {
+        hasExp = Boolean(q.usage_note && String(q.usage_note).trim() !== '');
+      } else if (inspectingRound === 'cloze') {
+        hasExp = Boolean(q.note && String(q.note).trim() !== '');
+      } else if (inspectingRound === 'story' || inspectingRound === 'stories') {
+        hasExp = Boolean((q.damage_summary && String(q.damage_summary).trim() !== '') || (q.summary && String(q.summary).trim() !== ''));
+      } else {
+        hasExp = Boolean(
+          (typeof q.exp === 'string' && q.exp.trim() !== '') ||
+          (Array.isArray(q.full_solution) && q.full_solution.length > 0) ||
+          (typeof q.full_solution === 'string' && q.full_solution.trim() !== '')
+        );
+      }
+
+      if (!hasExp) {
+        expTextEl.innerHTML = `<span class="text-[#9a8c7b] italic">ไม่มีคำอธิบายเฉลย (ถูกลบแล้ว)</span>`;
+        delBtn.disabled = true;
+        delBtn.innerText = "✓ ลบคำอธิบายแล้ว";
+      } else {
+        delBtn.disabled = false;
+        delBtn.innerText = "🗑️ ลบอธิบายเฉลย";
+      }
+    }
+
+    function deleteCurrentInspectedExplanation() {
+      if (typeof inspectingRound === 'undefined' || typeof inspectingIndex === 'undefined') return;
+
+      if (inspectingRound === 'ce_questions') {
+        const q = (typeof ceFormData !== 'undefined' && Array.isArray(ceFormData.questions))
+          ? ceFormData.questions[inspectingIndex]
+          : null;
+        if (!q) return;
+        if (!q.exp || !String(q.exp).trim()) {
+          if (typeof showToast === 'function') showToast("ℹ️ ข้อนี้ไม่มีคำอธิบายเฉลยให้ลบแล้ว");
+          return;
+        }
+        if (!confirm("ต้องการลบคำอธิบายเฉลยของข้อนี้ออกใช่หรือไม่?")) return;
+        q.exp = "";
+        if (typeof syncCeQuestionsToFormAndStorage === 'function') syncCeQuestionsToFormAndStorage();
+        if (typeof renderInspectorCurrent === 'function') renderInspectorCurrent();
+        if (typeof showToast === 'function') showToast("🗑️ ลบคำอธิบายเฉลยออกเรียบร้อย");
+        return;
+      }
+
+      if (inspectingRound === 're_articles') {
+        if (typeof showToast === 'function') showToast("ℹ️ หมวดบทความความรู้ไม่มีคำอธิบายเฉลย");
+        return;
+      }
+
+      const q = getMutableInspectorItem(inspectingRound, inspectingIndex);
+      if (!q) return;
+
+      if (!confirm("ต้องการลบคำอธิบายเฉลยของข้อนี้ออกใช่หรือไม่?")) return;
+
+      if (inspectingRound === 'ep_round1' || inspectingRound === 'ep_final') {
+        q.full_solution = "";
+        q.exp = "";
+      } else if (inspectingRound === 'ep_formulas') {
+        q.usage_note = "";
+      } else if (inspectingRound === 'cloze') {
+        q.note = "";
+      } else if (inspectingRound === 'story' || inspectingRound === 'stories') {
+        q.damage_summary = "";
+        if (q.summary !== undefined) q.summary = "";
+      } else {
+        q.exp = "";
+        if (q.full_solution !== undefined) q.full_solution = "";
+      }
+      delete q._answerMismatch;
+
+      syncFormBoxesAfterInspectorEdit(inspectingRound);
+      if (typeof renderInspectorCurrent === 'function') renderInspectorCurrent();
+      if (typeof showToast === 'function') showToast("🗑️ ลบคำอธิบายเฉลยออกเรียบร้อย");
+    }
+
+    window.deleteCurrentInspectedExplanation = deleteCurrentInspectedExplanation;
 
     function enhanceInspectorChoiceSelectionAndMismatch() {
       const banner = document.getElementById('inspectMismatchBanner');
@@ -11820,27 +12042,49 @@ SEARCH:
       choicesList.innerHTML = "";
       allChoices.forEach((c, idx) => {
         const isC = (idx === q.correctIndex);
-        const btn = document.createElement('button');
-        btn.type = "button";
-        btn.className = "text-left p-2.5 rounded-xl border-2 transition flex items-start justify-between gap-2 w-full cursor-pointer " + (
+        const card = document.createElement('div');
+        card.className = "p-2.5 rounded-xl border-2 transition flex flex-col gap-2 w-full " + (
           isC
-            ? "border-[#606c38] bg-[#eef2e6] text-[#283618] font-bold shadow-2xs ring-1 ring-[#606c38]/40"
-            : "border-[#ded5c5] bg-white hover:bg-[#faf6ee] hover:border-[#bc6c25] text-[#42392e]"
+            ? "border-[#606c38] bg-[#eef2e6] text-[#283618] shadow-2xs ring-1 ring-[#606c38]/40"
+            : "border-[#ded5c5] bg-white hover:border-[#bc6c25] text-[#42392e]"
         );
-        btn.title = isC ? "เฉลยที่ถูกต้องปัจจุบัน" : "คลิกเพื่อเปลี่ยนช้อยส์นี้เป็นคำตอบที่ถูกต้อง";
-        btn.innerHTML = `
-          <div class="flex items-start gap-2 min-w-0">
-            <span class="w-5 h-5 flex items-center justify-center rounded-md text-[10px] font-black shrink-0 mt-0.5 ${
-              isC ? 'bg-[#606c38] text-[#fefae0]' : 'bg-[#f0ebd8] text-[#5c5042]'
-            }">${labels[idx] || (idx + 1)}</span>
-            <span class="break-words">${renderMathHtml(c)}</span>
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 w-full">
+            <button type="button" onclick="selectNewCorrectChoiceInInspector(${idx})" class="flex items-start gap-2 min-w-0 flex-1 text-left cursor-pointer" title="${isC ? 'เฉลยที่ถูกต้องปัจจุบัน' : 'คลิกเพื่อเลือกช้อยส์นี้เป็นคำตอบที่ถูก'}">
+              <span class="w-5 h-5 flex items-center justify-center rounded-md text-[10px] font-black shrink-0 mt-0.5 ${
+                isC ? 'bg-[#606c38] text-[#fefae0]' : 'bg-[#f0ebd8] text-[#5c5042]'
+              }">${labels[idx] || (idx + 1)}</span>
+              <span class="break-words ${isC ? 'font-bold' : ''}">${renderMathHtml(c)}</span>
+            </button>
+            <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1 shrink-0">
+              <button type="button" onclick="openChoiceInlineEditorInInspector(${idx})" class="text-[10px] font-black px-2 py-0.5 rounded-md bg-[#faedd8] hover:bg-[#f1dec0] text-[#5c4016] border border-[#dec297] transition" title="แก้ไขข้อความตัวเลือกนี้">
+                ✏️ แก้ช้อยส์
+              </button>
+              <button type="button" onclick="selectNewCorrectChoiceInInspector(${idx})" class="text-[10px] font-black px-1.5 py-0.5 rounded-md transition ${
+                isC ? 'bg-[#d9e5cf] text-[#283618]' : 'bg-[#f5f1e8] hover:bg-[#e6ede1] text-[#716556] hover:text-[#283618]'
+              }">${isC ? '✅ เฉลย' : 'ตั้งเป็นข้อถูก'}</button>
+            </div>
           </div>
-          <span class="text-[10px] font-black shrink-0 px-1.5 py-0.5 rounded-md ${
-            isC ? 'bg-[#d9e5cf] text-[#283618]' : 'bg-[#f5f1e8] text-[#716556]'
-          }">${isC ? '✅ เฉลย' : 'เลือกเป็นข้อถูก'}</span>
+          <div id="inspectChoiceEditor-${idx}" class="hidden pt-2 border-t border-black/10 space-y-2">
+            <textarea id="inspectChoiceEditInput-${idx}" rows="2" class="w-full border border-[#cfc3af] rounded-xl p-2 text-xs font-mono bg-white text-[#383127] focus:outline-none focus:ring-2 focus:ring-[#606c38]" placeholder="พิมพ์ข้อความช้อยส์ใหม่..." onkeydown="if(event.key==='Escape'){closeChoiceInlineEditorInInspector(${idx});} else if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();saveEditedChoiceInInspector(${idx}, true);}"></textarea>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="saveEditedChoiceInInspector(${idx}, false)" class="bg-[#606c38] hover:bg-[#4d572d] text-[#fefae0] font-black px-2.5 py-1 rounded-lg text-[11px] transition">
+                💾 บันทึก
+              </button>
+              <button type="button" onclick="saveEditedChoiceInInspector(${idx}, true)" class="bg-[#bc6c25] hover:bg-[#9c581e] text-[#fefae0] font-black px-2.5 py-1 rounded-lg text-[11px] transition">
+                ✅ บันทึก &amp; ตั้งเป็นข้อถูก
+              </button>
+              <button type="button" onclick="closeChoiceInlineEditorInInspector(${idx})" class="bg-[#ede7db] hover:bg-[#ded6c4] text-[#42392e] font-bold px-2.5 py-1 rounded-lg text-[11px] transition">
+                ยกเลิก
+              </button>
+            </div>
+          </div>
         `;
-        btn.onclick = () => selectNewCorrectChoiceInInspector(idx);
-        choicesList.appendChild(btn);
+
+        const editorInput = card.querySelector(`#inspectChoiceEditInput-${idx}`);
+        if (editorInput) editorInput.value = String(c ?? "");
+        choicesList.appendChild(card);
       });
     }
 
@@ -11872,11 +12116,182 @@ SEARCH:
 
       if (typeof renderInspectorCurrent === 'function') {
         const origRender = renderInspectorCurrent;
-        renderInspectorCurrent = function() {
+        renderInspectorCurrent = window.renderInspectorCurrent = function() {
           origRender();
           enhanceInspectorChoiceSelectionAndMismatch();
+          updateInspectorExplanationBoxUi();
         };
       }
+
+      if (typeof openInspectorForSet === 'function') {
+        const origOpenInspector = openInspectorForSet;
+        openInspectorForSet = window.openInspectorForSet = function(setKey) {
+          const delBtn = document.getElementById('btnDeleteInspectExp');
+          if (delBtn) {
+            delBtn.classList.remove('hidden');
+            delBtn.disabled = false;
+          }
+          return origOpenInspector.apply(this, arguments);
+        };
+      }
+
+      // แทนที่ฟังก์ชันลบข้อใน Inspector ให้ลบได้จริงครบทุกโหมด (Standard, เจนจากข้อสอบ, วิชาอ่าน)
+      deleteCurrentInspectedQuestion = window.deleteCurrentInspectedQuestion = function() {
+        if (typeof inspectingRound === 'undefined' || typeof inspectingIndex === 'undefined') return;
+
+        if (inspectingRound === 'ep_round1' || inspectingRound === 'ep_final') {
+          if (typeof epFormData === 'undefined' || !epFormData.round1Question) return;
+          if (!confirm("ต้องการลบโจทย์หลัก (รอบแรก / รอบสุดท้าย) ออกจากฟอร์มหรือไม่?")) return;
+          epFormData.round1Question = null;
+          syncFormBoxesAfterInspectorEdit('ep_round1');
+          closeInspectorModal();
+          if (typeof showToast === 'function') showToast("🗑️ ลบโจทย์รอบแรก/รอบสุดท้ายเรียบร้อย");
+          return;
+        }
+
+        if (inspectingRound === 'ep_steps') {
+          if (typeof epFormData === 'undefined' || !Array.isArray(epFormData.steps)) return;
+          let cursor = 0, targetS = -1, targetQ = -1;
+          for (let s = 0; s < epFormData.steps.length; s++) {
+            const qs = epFormData.steps[s].questions || [];
+            for (let qi = 0; qi < qs.length; qi++) {
+              if (cursor === inspectingIndex) { targetS = s; targetQ = qi; break; }
+              cursor++;
+            }
+            if (targetS !== -1) break;
+          }
+          if (targetS === -1) return;
+          if (!confirm(`ต้องการลบข้อที่ ${inspectingIndex + 1} ออกจาก "ขั้นตอนการเรียนรู้" หรือไม่?`)) return;
+
+          epFormData.steps[targetS].questions.splice(targetQ, 1);
+          if (epFormData.steps[targetS].questions.length === 0) {
+            epFormData.steps.splice(targetS, 1);
+          }
+          epFormData.steps.forEach((st, sIdx) => {
+            st.step_number = sIdx + 1;
+            (st.questions || []).forEach((item, qIdx) => {
+              item.id = qIdx + 1;
+              item.step_number = st.step_number;
+              item.step_title = st.step_title;
+            });
+          });
+
+          const totalLeft = typeof getFlattenedEpStepQuestions === 'function' ? getFlattenedEpStepQuestions().length : 0;
+          if (inspectingIndex >= totalLeft) inspectingIndex = Math.max(0, totalLeft - 1);
+          syncFormBoxesAfterInspectorEdit('ep_steps');
+          if (totalLeft === 0) closeInspectorModal();
+          else renderInspectorCurrent();
+          if (typeof showToast === 'function') showToast("🗑️ ลบข้อในขั้นตอนการเรียนรู้เรียบร้อย");
+          return;
+        }
+
+        if (inspectingRound === 'ep_formulas') {
+          const list = (typeof epFormData !== 'undefined' && Array.isArray(epFormData.formulas)) ? epFormData.formulas : [];
+          if (list.length === 0 || !list[inspectingIndex]) return;
+          if (!confirm(`ต้องการลบสูตรที่ ${inspectingIndex + 1} ออกจากรายการหรือไม่?`)) return;
+          list.splice(inspectingIndex, 1);
+          list.forEach((item, idx) => { item.id = idx + 1; });
+          if (inspectingIndex >= list.length) inspectingIndex = Math.max(0, list.length - 1);
+          syncFormBoxesAfterInspectorEdit('ep_formulas');
+          if (list.length === 0) closeInspectorModal();
+          else renderInspectorCurrent();
+          if (typeof showToast === 'function') showToast("🗑️ ลบสูตรที่ต้องจำเรียบร้อย");
+          return;
+        }
+
+        if (inspectingRound === 'ep_similar') {
+          const list = (typeof epFormData !== 'undefined' && Array.isArray(epFormData.similarQuestions)) ? epFormData.similarQuestions : [];
+          if (list.length === 0 || !list[inspectingIndex]) return;
+          if (!confirm(`ต้องการลบโจทย์เสมือนข้อที่ ${inspectingIndex + 1} ออกจากรายการหรือไม่?`)) return;
+          list.splice(inspectingIndex, 1);
+          list.forEach((item, idx) => { item.id = idx + 1; });
+          if (inspectingIndex >= list.length) inspectingIndex = Math.max(0, list.length - 1);
+          syncFormBoxesAfterInspectorEdit('ep_similar');
+          if (list.length === 0) closeInspectorModal();
+          else renderInspectorCurrent();
+          if (typeof showToast === 'function') showToast("🗑️ ลบโจทย์เสมือนเรียบร้อย");
+          return;
+        }
+
+        if (inspectingRound === 're_articles') {
+          const list = reFormData.articles || [];
+          if (list.length === 0 || !list[inspectingIndex]) return;
+          if (!confirm(`ต้องการลบบทความที่ ${inspectingIndex + 1} ออกจากรายการหรือไม่?`)) return;
+          list.splice(inspectingIndex, 1);
+          if (inspectingIndex >= list.length) inspectingIndex = Math.max(0, list.length - 1);
+          syncFormBoxesAfterInspectorEdit('re_articles');
+          if (typeof buildReadingExercisePrompts === 'function') buildReadingExercisePrompts();
+          if (list.length === 0) closeInspectorModal();
+          else renderInspectorCurrent();
+          if (typeof showToast === 'function') showToast("🗑️ ลบบทความเรียบร้อย");
+          return;
+        }
+
+        if (inspectingRound === 're_practice') {
+          const keys = Object.keys(reFormData.practiceByArticle || {}).sort((a, b) => Number(a) - Number(b));
+          let cursor = 0, targetKey = null, targetQIdx = -1;
+          for (const k of keys) {
+            const arr = reFormData.practiceByArticle[k] || [];
+            for (let qi = 0; qi < arr.length; qi++) {
+              if (cursor === inspectingIndex) { targetKey = k; targetQIdx = qi; break; }
+              cursor++;
+            }
+            if (targetKey !== null) break;
+          }
+          if (targetKey === null) return;
+          if (!confirm(`ต้องการลบแบบฝึกหัดประกบข้อที่ ${inspectingIndex + 1} ออกจากรายการหรือไม่?`)) return;
+
+          reFormData.practiceByArticle[targetKey].splice(targetQIdx, 1);
+          if (reFormData.practiceByArticle[targetKey].length === 0) {
+            delete reFormData.practiceByArticle[targetKey];
+          } else {
+            reFormData.practiceByArticle[targetKey].forEach((item, idx) => { item.id = idx + 1; });
+          }
+
+          const totalLeft = getFlattenedRePracticeQuestions().length;
+          if (inspectingIndex >= totalLeft) inspectingIndex = Math.max(0, totalLeft - 1);
+          syncFormBoxesAfterInspectorEdit('re_practice');
+          if (totalLeft === 0) closeInspectorModal();
+          else renderInspectorCurrent();
+          if (typeof showToast === 'function') showToast("🗑️ ลบแบบฝึกหัดประกบเรียบร้อย");
+          return;
+        }
+
+        if (inspectingRound === 're_real') {
+          const list = reFormData.realExercises || [];
+          if (list.length === 0 || !list[inspectingIndex]) return;
+          if (!confirm(`ต้องการลบแบบฝึกหัดจริงข้อที่ ${inspectingIndex + 1} ออกจากรายการหรือไม่?`)) return;
+          list.splice(inspectingIndex, 1);
+          list.forEach((item, idx) => { item.id = idx + 1; });
+          if (inspectingIndex >= list.length) inspectingIndex = Math.max(0, list.length - 1);
+          syncFormBoxesAfterInspectorEdit('re_real');
+          if (list.length === 0) closeInspectorModal();
+          else renderInspectorCurrent();
+          if (typeof showToast === 'function') showToast("🗑️ ลบแบบฝึกหัดจริงเรียบร้อย");
+          return;
+        }
+
+        // โหมด 1 (Standard: round1, round2, cloze, story)
+        const isStory = (inspectingRound === 'story' || inspectingRound === 'stories');
+        const list = isStory ? currentFormStories : (currentFormQuizSets ? currentFormQuizSets[inspectingRound] : []);
+        if (!list || list.length === 0) return;
+
+        const label = isStory ? `เรื่องอ่านเล่นที่ ${inspectingIndex + 1}` : `ข้อที่ ${inspectingIndex + 1}`;
+        if (!confirm(`ต้องการลบ "${label}" หรือไม่?`)) return;
+
+        list.splice(inspectingIndex, 1);
+        if (!isStory) {
+          list.forEach((item, idx) => { item.id = idx + 1; });
+        } else {
+          list.forEach((item, idx) => { item.order = idx + 1; });
+        }
+
+        if (inspectingIndex >= list.length) inspectingIndex = Math.max(0, list.length - 1);
+        syncFormBoxesAfterInspectorEdit(isStory ? 'story' : inspectingRound);
+        if (list.length === 0) closeInspectorModal();
+        else renderInspectorCurrent();
+        if (typeof showToast === 'function') showToast(`🗑️ ลบ ${label} เรียบร้อย`);
+      };
 
       // เชื่อม LocalStorage Save & Restore สำหรับ Checkbox ทั้ง 3 โหมด และลิงก์วิดีโอโหมด 2
       if (typeof saveFormToLocalStorage === 'function') {
