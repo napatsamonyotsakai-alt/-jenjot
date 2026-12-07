@@ -1209,6 +1209,43 @@
 
           <div id="epArrowAfterStep1" class="flex justify-center text-lg text-[#b8a994] font-black">⬇️</div>
 
+          <!-- ขั้นตอนระหว่างขั้นตอนที่ 1 กับขั้นตอนที่ 2: บันทึกลิงก์เฉลยแบบวิดีโอ -->
+          <div id="epStepCardVideo" class="bg-white/85 rounded-3xl p-4 border border-[#dfd5c4] shadow-xs flex flex-col md:flex-row gap-4 transition-colors">
+            <div class="w-full md:w-64 shrink-0 space-y-2 text-center md:text-left">
+              <div class="inline-flex items-center gap-1.5 text-xs font-black text-[#783902] bg-[#fceddf] border border-[#e6c19f] px-2.5 py-1 rounded-md">
+                ขั้นตอนระหว่าง 1 &amp; 2: ลิงก์วิดีโอ
+              </div>
+              <h3 class="text-sm font-black text-[#383127]">บันทึกลิงก์ "เฉลยแบบวิดีโอ"</h3>
+              <p class="text-[11px] text-[#716556]">วางลิงก์วิดีโอเฉลย (ไม่บังคับ) ผู้เรียนจะเห็นกล่องใหญ่ชัดเจนเขียนว่า <b>"เฉลยแบบวิดีโอ"</b> อยู่บนสุดของเฉลยใน <b>รอบแรก</b> และ <b>รอบสุดท้าย</b></p>
+              <div class="flex flex-col gap-1.5">
+                <button type="button" onclick="pasteEpVideoUrl()" class="w-full bg-[#dce7d6] hover:bg-[#ccddc3] text-[#213726] border border-[#a8c49f] font-black py-2 px-4 rounded-xl text-xs transition shadow-xs">
+                  📥 วางลิงก์จากคลิปบอร์ด
+                </button>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" onclick="testOpenEpVideoUrl()" class="bg-[#faedd8] hover:bg-[#f1dec0] text-[#5c4016] border border-[#dec297] font-bold py-1.5 px-2 rounded-xl text-[11px] transition">
+                    🔗 ลองเปิดลิงก์
+                  </button>
+                  <button type="button" onclick="clearEpVideoUrl()" class="bg-[#f7ebe6] hover:bg-[#efdad3] text-[#8c3a27] border border-[#e8c2ba] font-bold py-1.5 px-2 rounded-xl text-[11px] transition">
+                    🗑️ ล้างลิงก์
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="w-full flex-1 flex flex-col justify-center space-y-2">
+              <div class="flex flex-wrap justify-between items-center text-[11px] gap-1">
+                <label for="epVideoUrlInput" class="font-bold text-[#5c5042]">🎬 ลิงก์วิดีโอเฉลย (YouTube, Google Drive, อื่นๆ):</label>
+                <span id="epBadgeVideoSaved" class="text-[#716556] font-bold">⚪ ยังไม่ได้ใส่ลิงก์ (ข้ามได้)</span>
+              </div>
+              <input type="url" id="epVideoUrlInput" oninput="handleEpVideoUrlInput()" placeholder="วางลิงก์วิดีโอที่นี่ เช่น https://www.youtube.com/watch?v=... หรือ https://youtu.be/..."
+                     class="w-full border-2 border-[#ded5c5] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm bg-[#fdfcfa] text-[#3e3832] focus:outline-none focus:ring-2 focus:ring-[#bc6c25] font-medium">
+              <div class="p-2.5 rounded-xl bg-[#fdf8f0] border border-[#ebd2b9] text-[11px] text-[#783902]">
+                💡 เมื่อผู้เรียนตอบคำถามใน <b>รอบแรก (6 ช้อยส์)</b> หรือ <b>รอบสุดท้าย</b> จะแสดงกล่อง <b>"🎬 เฉลยแบบวิดีโอ"</b> ขนาดใหญ่บนสุดของกล่องเฉลยให้กดเปิดดูทันที
+              </div>
+            </div>
+          </div>
+
+          <div id="epArrowAfterVideo" class="flex justify-center text-lg text-[#b8a994] font-black">⬇️</div>
+
           <!-- ขั้นตอนที่ 2 (หมวดข้อสอบ): Prompt รอบแรก (สร้างโจทย์ 6 ตัวเลือก + วิธีทำละเอียด) -->
           <div id="epStepCard2" class="bg-white/85 rounded-3xl p-4 border border-[#dfd5c4] shadow-xs flex flex-col md:flex-row gap-4">
             <div class="w-full md:w-64 shrink-0 space-y-2 text-center md:text-left">
@@ -2200,6 +2237,22 @@
 
         <!-- กล่องผลตอบรับ -->
         <div id="epFeedbackArea" class="hidden p-4 rounded-2xl border space-y-3">
+          <!-- กล่องเฉลยแบบวิดีโอขนาดใหญ่ (แสดงบนสุดของเฉลยในรอบแรกและรอบสุดท้ายเท่านั้น) -->
+          <div id="epVideoSolutionBanner" class="hidden">
+            <a id="epVideoSolutionLink" href="#" target="_blank" rel="noopener noreferrer"
+               class="w-full flex flex-col sm:flex-row items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#bc6c25] via-[#c87529] to-[#a85819] hover:from-[#a85819] hover:to-[#8f4912] text-[#fefae0] border-2 border-[#783902] shadow-md transition transform active:scale-[0.99] cursor-pointer no-underline">
+              <div class="flex items-center gap-3 text-center sm:text-left">
+                <span class="text-3xl sm:text-4xl shrink-0">🎬</span>
+                <div>
+                  <div class="text-lg sm:text-2xl font-black tracking-wide leading-tight">เฉลยแบบวิดีโอ</div>
+                  <div class="text-xs sm:text-sm font-bold text-[#fdf3e7]/95 mt-0.5">กดที่กล่องนี้เพื่อเปิดดูคลิปวิดีโอเฉลยข้อนี้</div>
+                </div>
+              </div>
+              <span class="bg-[#fefae0] text-[#783902] font-black text-sm sm:text-base px-4 py-2.5 rounded-xl shadow-xs shrink-0 border border-[#e4ceaa]">
+                ▶ เปิดดูวิดีโอ ↗
+              </span>
+            </a>
+          </div>
           <div id="epFeedbackTitle" class="font-black text-sm sm:text-base"></div>
           <div id="epFeedbackDetail" class="text-xs sm:text-sm leading-relaxed"></div>
           <div id="epFeedbackActions" class="flex flex-wrap gap-2 pt-1"></div>
@@ -11212,6 +11265,90 @@ SEARCH:
     };
 
     // =========================================================================
+    // ระบบจัดการลิงก์ "เฉลยแบบวิดีโอ" สำหรับโหมด 2 (เจนจากข้อสอบ)
+    // =========================================================================
+    function normalizeEpVideoUrl(rawUrl) {
+      let s = String(rawUrl || "").trim();
+      if (!s) return "";
+      if (/^(?:javascript|data|vbscript):/i.test(s)) return "";
+      if (!/^https?:\/\//i.test(s)) {
+        s = "https://" + s.replace(/^\/+/, "");
+      }
+      return s;
+    }
+
+    function updateEpVideoBadgeUI() {
+      const inp = document.getElementById('epVideoUrlInput');
+      const badge = document.getElementById('epBadgeVideoSaved');
+      const card = document.getElementById('epStepCardVideo');
+      const rawVal = (inp ? inp.value : (typeof epFormData !== 'undefined' ? epFormData.videoSolutionUrl : "")) || "";
+      const cleanUrl = normalizeEpVideoUrl(rawVal);
+      if (badge) {
+        if (cleanUrl) {
+          badge.innerText = "✅ บันทึกลิงก์เฉลยแบบวิดีโอแล้ว (จะแสดงในรอบแรกและรอบสุดท้าย)";
+          badge.className = "text-[#283618] font-bold";
+        } else {
+          badge.innerText = "⚪ ยังไม่ได้ใส่ลิงก์ (ข้ามได้)";
+          badge.className = "text-[#716556] font-bold";
+        }
+      }
+      if (card) card.classList.toggle('step-completed', Boolean(cleanUrl));
+    }
+
+    function handleEpVideoUrlInput() {
+      const inp = document.getElementById('epVideoUrlInput');
+      const cleanUrl = normalizeEpVideoUrl(inp ? inp.value : "");
+      if (typeof epFormData !== 'undefined') {
+        epFormData.videoSolutionUrl = cleanUrl;
+      }
+      updateEpVideoBadgeUI();
+      if (typeof saveFormToLocalStorage === 'function') saveFormToLocalStorage(false);
+    }
+
+    async function pasteEpVideoUrl() {
+      const inp = document.getElementById('epVideoUrlInput');
+      if (!inp) return;
+      try {
+        const txt = (await navigator.clipboard.readText() || "").trim();
+        if (!txt) {
+          if (typeof showToast === 'function') showToast("⚠️ คลิปบอร์ดว่างเปล่า");
+          return;
+        }
+        inp.value = txt;
+        handleEpVideoUrlInput();
+        if (typeof showToast === 'function') showToast("📥 วางและบันทึกลิงก์เฉลยแบบวิดีโอแล้ว!");
+      } catch (err) {
+        alert("กรุณาใช้ Ctrl+V วางในช่องลิงก์: " + err.message);
+      }
+    }
+
+    function clearEpVideoUrl() {
+      const inp = document.getElementById('epVideoUrlInput');
+      if (inp) inp.value = "";
+      if (typeof epFormData !== 'undefined') epFormData.videoSolutionUrl = "";
+      updateEpVideoBadgeUI();
+      if (typeof saveFormToLocalStorage === 'function') saveFormToLocalStorage(false);
+      if (typeof showToast === 'function') showToast("🗑️ ล้างลิงก์เฉลยแบบวิดีโอแล้ว");
+    }
+
+    function testOpenEpVideoUrl() {
+      const inp = document.getElementById('epVideoUrlInput');
+      const url = normalizeEpVideoUrl((inp ? inp.value : "") || (typeof epFormData !== 'undefined' ? epFormData.videoSolutionUrl : ""));
+      if (!url) {
+        alert("⚠️ ยังไม่ได้ใส่ลิงก์วิดีโอครับ");
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    window.normalizeEpVideoUrl = normalizeEpVideoUrl;
+    window.updateEpVideoBadgeUI = updateEpVideoBadgeUI;
+    window.handleEpVideoUrlInput = handleEpVideoUrlInput;
+    window.pasteEpVideoUrl = pasteEpVideoUrl;
+    window.clearEpVideoUrl = clearEpVideoUrl;
+    window.testOpenEpVideoUrl = testOpenEpVideoUrl;
+
+    // =========================================================================
     // ระบบจัดการ Toggle เลือกโหมดย่อย (ครอบคลุมโหมด 1, โหมด 2, โหมด 3)
     // =========================================================================
     const MODE_TOGGLES_STORAGE_KEY = "AI_QUIZ_MODE_TOGGLES_STATE";
@@ -11285,7 +11422,8 @@ SEARCH:
       const anyEnabled = enR1Final || enSteps || enFormSim;
 
       setElVisibleById('epNoModeWarning', !anyEnabled);
-      setElVisibleById('epArrowAfterStep1', anyEnabled);
+      setElVisibleById('epArrowAfterStep1', true);
+      setElVisibleById('epArrowAfterVideo', anyEnabled);
 
       setElVisibleById('epStepCard2', enR1Final);
       setElVisibleById('epArrowAfterR1', enR1Final);
@@ -11740,7 +11878,7 @@ SEARCH:
         };
       }
 
-      // เชื่อม LocalStorage Save & Restore สำหรับ Checkbox ทั้ง 3 โหมด
+      // เชื่อม LocalStorage Save & Restore สำหรับ Checkbox ทั้ง 3 โหมด และลิงก์วิดีโอโหมด 2
       if (typeof saveFormToLocalStorage === 'function') {
         const origSaveForm = saveFormToLocalStorage;
         window.saveFormToLocalStorage = function(manual = true) {
@@ -11752,6 +11890,12 @@ SEARCH:
             if (raw) {
               const parsed = JSON.parse(raw);
               parsed.modeToggles = toggles;
+              if (!parsed.examPaperForm) parsed.examPaperForm = {};
+              const videoUrl = normalizeEpVideoUrl(
+                document.getElementById('epVideoUrlInput')?.value ||
+                (typeof epFormData !== 'undefined' ? epFormData.videoSolutionUrl : "") || ""
+              );
+              parsed.examPaperForm.videoSolutionUrl = videoUrl;
               localStorage.setItem("AI_QUIZ_LOCAL_FORM_STATE", JSON.stringify(parsed));
             }
           } catch (_) {}
@@ -11769,6 +11913,12 @@ SEARCH:
             if (rawForm) {
               const parsed = JSON.parse(rawForm);
               if (parsed && parsed.modeToggles) toggles = parsed.modeToggles;
+              if (parsed && parsed.examPaperForm && parsed.examPaperForm.videoSolutionUrl !== undefined) {
+                const vUrl = normalizeEpVideoUrl(parsed.examPaperForm.videoSolutionUrl || "");
+                if (typeof epFormData !== 'undefined') epFormData.videoSolutionUrl = vUrl;
+                const vInp = document.getElementById('epVideoUrlInput');
+                if (vInp) vInp.value = vUrl;
+              }
             }
             if (!toggles) {
               const rawToggles = localStorage.getItem(MODE_TOGGLES_STORAGE_KEY);
@@ -11779,7 +11929,77 @@ SEARCH:
           applyStandardModeToggles();
           applyExamPaperModeToggles();
           applyReadingExerciseModeToggles();
+          updateEpVideoBadgeUI();
           return ok;
+        };
+      }
+
+      // เชื่อมบันทึก/โหลดลิงก์วิดีโอใน Excel Form ของโหมด 2 (__EP_FORM_DATA__)
+      if (typeof window.saveJsonStringToSheet === 'function') {
+        const origSaveJsonSheet = window.saveJsonStringToSheet;
+        window.saveJsonStringToSheet = function(sheet, jsonStr) {
+          let finalJson = jsonStr;
+          if (sheet && sheet.name === '__EP_FORM_DATA__' && typeof jsonStr === 'string') {
+            try {
+              const parsed = JSON.parse(jsonStr);
+              parsed.videoSolutionUrl = normalizeEpVideoUrl(
+                document.getElementById('epVideoUrlInput')?.value ||
+                (typeof epFormData !== 'undefined' ? epFormData.videoSolutionUrl : "") || ""
+              );
+              finalJson = JSON.stringify(parsed);
+            } catch (_) {}
+          }
+          return origSaveJsonSheet.call(this, sheet, finalJson);
+        };
+      }
+      if (typeof window.loadJsonStringFromSheet === 'function') {
+        const origLoadJsonSheet = window.loadJsonStringFromSheet;
+        window.loadJsonStringFromSheet = function(sheet) {
+          const raw = origLoadJsonSheet.apply(this, arguments);
+          if (sheet && sheet.name === '__EP_FORM_DATA__' && raw) {
+            try {
+              const parsed = JSON.parse(raw);
+              const vUrl = normalizeEpVideoUrl(parsed.videoSolutionUrl || "");
+              if (typeof epFormData !== 'undefined') epFormData.videoSolutionUrl = vUrl;
+              const vInp = document.getElementById('epVideoUrlInput');
+              if (vInp) vInp.value = vUrl;
+              updateEpVideoBadgeUI();
+            } catch (_) {}
+          }
+          return raw;
+        };
+      }
+
+      if (typeof window.updateEpBadges === 'function') {
+        const origUpdateEpBadges = window.updateEpBadges;
+        window.updateEpBadges = function() {
+          const res = origUpdateEpBadges.apply(this, arguments);
+          updateEpVideoBadgeUI();
+          return res;
+        };
+      }
+
+      if (typeof window.resetExamPaperForm === 'function') {
+        const origResetEpForm = window.resetExamPaperForm;
+        window.resetExamPaperForm = function() {
+          let confirmed = true;
+          const origConfirm = window.confirm;
+          window.confirm = function() {
+            confirmed = origConfirm.apply(window, arguments);
+            return confirmed;
+          };
+          try {
+            origResetEpForm.apply(this, arguments);
+          } finally {
+            window.confirm = origConfirm;
+          }
+          if (confirmed) {
+            if (typeof epFormData !== 'undefined') epFormData.videoSolutionUrl = "";
+            const vInp = document.getElementById('epVideoUrlInput');
+            if (vInp) vInp.value = "";
+            updateEpVideoBadgeUI();
+            if (typeof saveFormToLocalStorage === 'function') saveFormToLocalStorage(false);
+          }
         };
       }
 
@@ -11929,7 +12149,7 @@ SEARCH:
         };
       }
 
-      // โหมด 2: เจนแท็บเฉพาะโหมดย่อยที่เลือก + รองรับกรณีปิดรอบแรก/รอบสุดท้าย
+      // โหมด 2: เจนแท็บเฉพาะโหมดย่อยที่เลือก + แนบลิงก์เฉลยแบบวิดีโอ + รองรับกรณีปิดรอบแรก/รอบสุดท้าย
       window.generateExamPaperModule = function(startImmediately = false) {
         const enR1Final = document.getElementById('epEnableR1AndFinal')?.checked ?? true;
         const enSteps = document.getElementById('epEnableSteps')?.checked ?? true;
@@ -11986,9 +12206,11 @@ SEARCH:
 
         const topic = (document.getElementById('epTopicInput')?.value || "").trim() || (r1Q && r1Q.title) || `โจทย์ข้อสอบ_${lessonModules.length + 1}`;
         const extraReq = (document.getElementById('epExtraInput')?.value || "").trim();
+        const videoUrl = normalizeEpVideoUrl(document.getElementById('epVideoUrlInput')?.value || epFormData.videoSolutionUrl || "");
 
         const epPayload = {
           enabledSubModes: { r1AndFinal: enR1Final, steps: enSteps, formulasAndSimilar: enFormSim },
+          videoSolutionUrl: videoUrl,
           round1Question: r1Q ? JSON.parse(JSON.stringify(r1Q)) : null,
           steps: JSON.parse(JSON.stringify(stepsList)),
           formulas: JSON.parse(JSON.stringify(formulasList)),
@@ -12041,6 +12263,12 @@ SEARCH:
           origLoadEp.call(this, mod);
           const ep = mod && mod.examPaperData;
           if (ep) {
+            const vUrl = normalizeEpVideoUrl(ep.videoSolutionUrl || "");
+            if (typeof epFormData !== 'undefined') epFormData.videoSolutionUrl = vUrl;
+            const vInp = document.getElementById('epVideoUrlInput');
+            if (vInp) vInp.value = vUrl;
+            updateEpVideoBadgeUI();
+
             const sub = ep.enabledSubModes || {
               r1AndFinal: Boolean(ep.round1Question),
               steps: Boolean((ep.steps && ep.steps.length > 0) || (ep.extraPractice && ep.extraPractice.length > 0)),
@@ -12132,6 +12360,7 @@ SEARCH:
             epRuntime = {
               stage: startStage,
               stage1Decision: "wrong_to_steps",
+              videoSolutionUrl: normalizeEpVideoUrl(ep.videoSolutionUrl || ""),
               r1Question: null,
               stepQuestionsQueue: [...stepQuestions],
               allStepQuestionsRef: stepQuestions,
@@ -12209,6 +12438,43 @@ SEARCH:
             return;
           }
           origLaunchEp.call(this, mod);
+          if (typeof epRuntime !== 'undefined' && ep) {
+            epRuntime.videoSolutionUrl = normalizeEpVideoUrl(ep.videoSolutionUrl || "");
+          }
+        };
+      }
+
+      if (typeof window.renderCurrentEpQuestion === 'function') {
+        const origRenderEpQ = window.renderCurrentEpQuestion;
+        window.renderCurrentEpQuestion = function() {
+          document.getElementById('epVideoSolutionBanner')?.classList.add('hidden');
+          return origRenderEpQ.apply(this, arguments);
+        };
+      }
+
+      if (typeof window.handleEpChoiceSelect === 'function') {
+        const origHandleEpChoice = window.handleEpChoiceSelect;
+        window.handleEpChoiceSelect = function() {
+          const res = origHandleEpChoice.apply(this, arguments);
+          const banner = document.getElementById('epVideoSolutionBanner');
+          const linkEl = document.getElementById('epVideoSolutionLink');
+          const videoUrl = normalizeEpVideoUrl(
+            (typeof epRuntime !== 'undefined' && epRuntime.videoSolutionUrl) ||
+            (typeof activeExamModule !== 'undefined' && activeExamModule?.examPaperData?.videoSolutionUrl) ||
+            ""
+          );
+          const shouldShowVideoBanner = Boolean(
+            banner && linkEl && videoUrl &&
+            typeof epRuntime !== 'undefined' &&
+            (epRuntime.stage === 'stage1' || epRuntime.stage === 'final')
+          );
+          if (shouldShowVideoBanner) {
+            linkEl.href = videoUrl;
+            banner.classList.remove('hidden');
+          } else if (banner) {
+            banner.classList.add('hidden');
+          }
+          return res;
         };
       }
 
@@ -12231,7 +12497,7 @@ SEARCH:
         };
       }
 
-      // ซิงก์สถานะ Checkbox ทันทีตอนโหลดหน้าเว็บ
+      // ซิงก์สถานะ Checkbox และลิงก์วิดีโอทันทีตอนโหลดหน้าเว็บ
       const syncTogglesOnBoot = () => {
         try {
           let toggles = null;
@@ -12239,6 +12505,12 @@ SEARCH:
           if (rawForm) {
             const parsed = JSON.parse(rawForm);
             if (parsed && parsed.modeToggles) toggles = parsed.modeToggles;
+            if (parsed && parsed.examPaperForm && parsed.examPaperForm.videoSolutionUrl !== undefined) {
+              const vUrl = normalizeEpVideoUrl(parsed.examPaperForm.videoSolutionUrl || "");
+              if (typeof epFormData !== 'undefined') epFormData.videoSolutionUrl = vUrl;
+              const vInp = document.getElementById('epVideoUrlInput');
+              if (vInp) vInp.value = vUrl;
+            }
           }
           if (!toggles) {
             const rawToggles = localStorage.getItem(MODE_TOGGLES_STORAGE_KEY);
@@ -12249,6 +12521,7 @@ SEARCH:
         applyStandardModeToggles();
         applyExamPaperModeToggles();
         applyReadingExerciseModeToggles();
+        updateEpVideoBadgeUI();
       };
 
       if (document.readyState === 'loading') {
