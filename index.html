@@ -5,7 +5,7 @@
 - 02_CUSTOM_STYLES                     : CSS Animation (flash-correct/wrong, floating emoji, seg-box, 3-col table, landscape)
 - 03_EMOJI_FLOATING_UI                 : แถบอิโมจิ และแถบส่งเสียงอ่าน TTS (1.5x)
 - 04_DASHBOARD_HEADER_AND_PACK         : แถบหัวเว็บ, ปุ่ม Live Monitor/Import/Export และคลังแท็บบทเรียน + ปุ่มสลับ 4 โหมด
-- 05_STANDARD_MODE_SETTINGS            : [โหมด 1] ตั้งค่าหัวข้อ, จำนวนข้อรอบ 1-2, นโยบายรูปภาพ, เวลาอ่าน
+- 05_STANDARD_MODE_SETTINGS            : [โหมด 1] ตั้งค่าหัวข้อ, จำนวนข้อรอบ 1-2, นโยบายรูปภาพ, เวลาอ่าน, + สวิตช์ อัปรูป/ไม่อัปรูปให้เปิดหนังสือแทน + ช่องชื่อหนังสือ (id: stdRefModeToggle, stdBookTitleInput, stdBookTitleWrap, syncStdRefModeUi)
 - 06_STANDARD_STEPS_1_TO_5             : [โหมด 1] ขั้นตอน 1-5 (ล้างฟอร์ม, เรื่องอ่านเล่น 2 เรื่อง, Prompt+JSON รอบ 1 & รอบ 2)
 - 07_STANDARD_STEPS_6_TO_10            : [โหมด 1] ขั้นตอน 6-10 (Cloze สูตร, อัปโหลดรูป, Inspector, เจนแท็บบทเรียน)
 - 08_EXAM_PAPER_MODE_PIPELINE          : [โหมด 2: เจนจากข้อสอบ] ตั้งค่า 2 มิติ + ตัวอย่างตัวเลขง่ายๆ + โจทย์เสมือนในรูป + ครอปรูป + Inspector
@@ -652,6 +652,29 @@
               <span class="text-xs font-black text-[#344622]">☑️ เลือกโหมดย่อยที่จะสร้างและใช้งานในบทนี้ (ค่าเริ่มต้น: เอาหมด):</span>
               <span class="text-[11px] text-[#716556]">โหมดไหนไม่เอาให้ติ๊กออก ระบบจะดึง Prompt ของโหมดนั้นออกไปทันที</span>
             </div>
+
+            <!-- สวิตช์ซ้าย/ขวา: อัปรูป (ค่าเดิม) <-> ไม่อัปรูปให้เปิดหนังสือแทน (ระบุชื่อหนังสือ + เลขหน้า) -->
+            <div id="stdRefModeBox" class="p-3 rounded-xl bg-white border border-[#ded5c5] space-y-2">
+              <div class="flex flex-wrap items-center gap-3">
+                <span id="stdRefLabelLeft" class="text-xs font-black text-[#344622] transition">🖼️ อัปรูป</span>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0" title="เลื่อนซ้าย = อัปรูป (แบบเดิม) / เลื่อนขวา = ไม่อัปรูปให้เปิดหนังสือแทน">
+                  <input type="checkbox" id="stdRefModeToggle" class="sr-only peer" onchange="syncStdRefModeUi(); if (typeof applyRefModeToggle === 'function') applyRefModeToggle(); buildAllPrompts(); saveFormToLocalStorage(false);">
+                  <div class="w-12 h-6 rounded-full bg-[#606c38] peer-checked:bg-[#bc6c25] transition-colors"></div>
+                  <div class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-6"></div>
+                </label>
+                <span id="stdRefLabelRight" class="text-xs font-bold text-[#9a8c7b] transition">📘 ไม่อัปรูปให้เปิดหนังสือแทน</span>
+              </div>
+              <div class="text-[10px] text-[#716556] leading-snug">
+                ซ้าย = แบบเดิม (มีรูปให้ดู) · ขวา = ส่วน "อ่านแล้วตอบ / ดูรูปแล้วตอบ" จะระบุ <span class="font-bold">ชื่อหนังสือ + เลขหน้า</span> แทนรูป และให้ AI วิเคราะห์ขอบเขตหน้าพร้อมระบุหน้าที่ใช้ในแต่ละข้อ
+              </div>
+              <div id="stdBookTitleWrap" class="hidden space-y-1 pt-1">
+                <label class="text-xs font-bold text-[#5c5042]">📘 ชื่อหนังสือที่ให้ผู้เรียนเปิดอ่าน:</label>
+                <input type="text" id="stdBookTitleInput" placeholder="เช่น วิทยาศาสตร์ ม.3 เล่ม 1 (สสวท.)"
+                       oninput="if (typeof applyRefModeToggle === 'function') applyRefModeToggle(); buildAllPrompts(); saveFormToLocalStorage(false);"
+                       class="w-full border border-[#ded5c5] rounded-xl px-3.5 py-2 text-xs md:text-sm focus:ring-2 focus:ring-[#a3b18a] focus:outline-none bg-[#fbf9f4] font-medium text-[#383127]">
+              </div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
               <label class="flex items-start gap-2 p-2.5 rounded-xl bg-white border border-[#ded5c5] hover:border-[#bc6c25] cursor-pointer shadow-2xs">
                 <input type="checkbox" id="stdEnableStory" checked onchange="applyStandardModeToggles(); saveFormToLocalStorage(false);" class="mt-0.5 w-4 h-4 accent-[#606c38] shrink-0">
@@ -692,6 +715,33 @@
             </div>
           </div>
         </section>
+
+        <script>
+          // ซิงก์หน้าตา UI ของสวิตช์ อัปรูป/ไม่อัปรูปให้เปิดหนังสือแทน (เฉพาะส่วนแสดงผลในบล็อก 05)
+          // ตรรกะ Prompt/บันทึก/รันไทม์ ให้ applyRefModeToggle() ในบล็อก 25 เรียกใช้ฟังก์ชันนี้ต่อได้
+          function syncStdRefModeUi() {
+            const tg = document.getElementById('stdRefModeToggle');
+            const isBook = !!(tg && tg.checked);
+            const wrap = document.getElementById('stdBookTitleWrap');
+            const left = document.getElementById('stdRefLabelLeft');
+            const right = document.getElementById('stdRefLabelRight');
+            if (wrap) wrap.classList.toggle('hidden', !isBook);
+            if (left) {
+              left.classList.toggle('text-[#344622]', !isBook);
+              left.classList.toggle('font-black', !isBook);
+              left.classList.toggle('text-[#9a8c7b]', isBook);
+              left.classList.toggle('font-bold', isBook);
+            }
+            if (right) {
+              right.classList.toggle('text-[#874404]', isBook);
+              right.classList.toggle('font-black', isBook);
+              right.classList.toggle('text-[#9a8c7b]', !isBook);
+              right.classList.toggle('font-bold', !isBook);
+            }
+          }
+          window.syncStdRefModeUi = syncStdRefModeUi;
+          syncStdRefModeUi();
+        </script>
 
 <!-- [/BLOCK:05_STANDARD_MODE_SETTINGS] -->
 
