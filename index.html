@@ -647,7 +647,7 @@
           </div>
 
           <!-- เลือกโหมดย่อยที่จะใช้งานในชุดนี้ (ค่าเริ่มต้น: เอาทั้งหมด) -->
-          <div class="p-3.5 bg-[#f5f1e8] rounded-2xl border border-[#d6cbb8] space-y-2.5">
+          <div class="p-3.5 bg-[#f5f1e8] rounded-2xl border border-[#d6cbb8] space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-black text-[#344622]">☑️ เลือกโหมดย่อยที่จะสร้างและใช้งานในบทนี้ (ค่าเริ่มต้น: เอาหมด):</span>
               <span class="text-[11px] text-[#716556]">โหมดไหนไม่เอาให้ติ๊กออก ระบบจะดึง Prompt ของโหมดนั้นออกไปทันที</span>
@@ -687,47 +687,6 @@
                 </div>
               </label>
             </div>
-
-            <!-- สวิตช์เลื่อนซ้าย-ขวา: อัปรูป <-> ไม่อัปรูปให้เปิดหนังสือแทน -->
-            <div class="p-3 rounded-xl bg-white border border-[#ded5c5] space-y-2.5 shadow-2xs">
-              <div class="flex flex-wrap items-center justify-between gap-2.5">
-                <span class="text-xs font-black text-[#344622]">🔄 แหล่งอ้างอิงสำหรับส่วนอ่านแล้วตอบ / ดูรูปแล้วตอบ:</span>
-                <div class="flex flex-wrap items-center gap-2 bg-[#f5f1e8] px-2.5 py-1.5 rounded-2xl border border-[#d6cbb8]">
-                  <button type="button" id="btnStdModeSwitchLeft" onclick="setStandardBookModeSwitch(false)"
-                          class="text-xs font-black px-2.5 py-1 rounded-xl transition cursor-pointer bg-[#606c38] text-[#fefae0] shadow-2xs">
-                    🖼️ อัปรูป
-                  </button>
-                  <label class="relative inline-flex items-center cursor-pointer select-none shrink-0" title="เลื่อนซ้าย: อัปรูป | เลื่อนขวา: ไม่อัปรูปให้เปิดหนังสือแทน">
-                    <input type="checkbox" id="stdUseBookModeToggle" onchange="handleStandardBookModeToggle(true)" class="sr-only peer">
-                    <div class="w-12 h-6 bg-[#606c38] rounded-full peer peer-checked:bg-[#bc6c25] transition-colors relative after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-[18px] after:w-[18px] after:transition-all peer-checked:after:translate-x-6 shadow-inner"></div>
-                  </label>
-                  <button type="button" id="btnStdModeSwitchRight" onclick="setStandardBookModeSwitch(true)"
-                          class="text-xs font-bold px-2.5 py-1 rounded-xl transition cursor-pointer text-[#6b5f51] hover:bg-white/70">
-                    📖 ไม่อัปรูปให้เปิดหนังสือแทน
-                  </button>
-                </div>
-              </div>
-
-              <!-- ช่องกรอกชื่อหนังสือ & ขอบเขตหน้า (แสดงเมื่อเลื่อนสวิตช์ไปทางขวา) -->
-              <div id="stdBookInputsContainer" class="hidden pt-2.5 border-t border-[#eee8dc] grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                <div class="space-y-1">
-                  <label for="stdBookNameInput" class="text-xs font-black text-[#783902]">📚 ชื่อหนังสือที่ใช้เปิดอ่าน:</label>
-                  <input type="text" id="stdBookNameInput" oninput="handleStandardBookInputsChange()"
-                         placeholder="กรอกชื่อหนังสือ เช่น หนังสือเรียนวิทยาศาสตร์ ม.3 เล่ม 1"
-                         class="w-full border-2 border-[#e4ceaa] rounded-xl px-3 py-2 text-xs md:text-sm bg-[#fdfaf4] text-[#383127] font-bold focus:outline-none focus:ring-2 focus:ring-[#bc6c25]">
-                </div>
-                <div class="space-y-1">
-                  <label for="stdBookScopeInput" class="text-xs font-bold text-[#5c5042]">📄 ขอบเขตหน้าที่ต้องอ่าน (วิเคราะห์จาก AI หรือระบุเอง):</label>
-                  <input type="text" id="stdBookScopeInput" oninput="saveFormToLocalStorage(false)"
-                         placeholder="เช่น หน้า 12 - 18 (เติมอัตโนมัติเมื่อวาง JSON แบบฝึกหัด)"
-                         class="w-full border border-[#ded5c5] rounded-xl px-3 py-2 text-xs md:text-sm bg-[#fbf9f4] text-[#383127] font-bold focus:outline-none focus:ring-2 focus:ring-[#a3b18a]">
-                </div>
-                <div class="md:col-span-2 text-[11px] text-[#783902] bg-[#fdf3e7] border border-[#ebd2b9] px-3 py-1.5 rounded-xl leading-relaxed">
-                  💡 <b>โหมดเปิดหนังสือแทน:</b> Prompt แบบฝึกหัดจะฝังคำสั่งวิเคราะห์ขอบเขตหน้าและระบุเลขหน้าของแต่ละข้อให้อัตโนมัติ (บางข้ออาจใช้มากกว่า 1 หน้า) และตอนโชว์ให้อ่าน/ทำแบบฝึกหัดจะแสดงชื่อหนังสือและเลขหน้าตัวใหญ่แทนรูปภาพ
-                </div>
-              </div>
-            </div>
-
             <div id="stdNoModeWarning" class="hidden p-2 rounded-xl bg-[#faebe6] border border-[#e8c2ba] text-[11px] font-bold text-[#8c3a27]">
               ⚠️ คุณติ๊กเอาโหมดย่อยออกทั้งหมดแล้ว กรุณาติ๊กเลือกอย่างน้อย 1 โหมดเพื่อสร้างบทเรียน
             </div>
@@ -2106,9 +2065,9 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <button type="button" onclick="openPopupContentDocViewer()" id="btnExamDocQuickView" class="w-[105px] h-[50px] bg-[#606c38] hover:bg-[#4d572d] text-[#fefae0] text-[11px] font-extrabold rounded-xl border border-[#4d572d] shadow-xs transition flex flex-col items-center justify-center leading-tight shrink-0">
-            <span id="btnExamDocQuickViewTop">📖 ดูรูป</span>
-            <span id="btnExamDocQuickViewSub" class="text-[9px] opacity-90">เนื้อหา</span>
+          <button type="button" onclick="openPopupContentDocViewer()" id="btnExamDocQuickView" class="w-[100px] h-[50px] bg-[#606c38] hover:bg-[#4d572d] text-[#fefae0] text-[11px] font-extrabold rounded-xl border border-[#4d572d] shadow-xs transition flex flex-col items-center justify-center leading-tight shrink-0">
+            <span>📖 ดูรูป</span>
+            <span class="text-[9px] opacity-90">เนื้อหา</span>
           </button>
 
           <button type="button" onclick="toggleFullscreen()" class="bg-[#e4ded2] hover:bg-[#d8d0c2] text-[#554b3e] font-bold px-2 py-1.5 rounded-lg text-xs transition border border-[#cbbeaa]">
@@ -2128,17 +2087,6 @@
 
       <div class="bg-white/90 rounded-3xl p-4 sm:p-7 space-y-5 shadow-xs border border-[#dfd5c4] flex-1 flex flex-col justify-between">
         <div class="space-y-4">
-          <!-- กล่องระบุชื่อหนังสือและเลขหน้าสำหรับข้อนี้ (แสดงเมื่อใช้โหมดเปิดหนังสือแทน) -->
-          <div id="examBookPageWrapper" class="hidden border-2 border-[#bc6c25] rounded-2xl bg-gradient-to-r from-[#fdf8ef] via-[#faedd8] to-[#f4f7f1] p-4 sm:p-5 space-y-2 shadow-2xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs sm:text-sm font-black text-[#783902] bg-white/85 px-2.5 py-1 rounded-lg border border-[#e4ceaa]">
-                📖 เปิดหนังสือดูประกอบข้อนี้
-              </span>
-              <span id="examBookNameBadge" class="text-xs sm:text-sm font-black text-[#283618] bg-[#e6ede1] px-3 py-1 rounded-lg border border-[#a3b18a]"></span>
-            </div>
-            <div id="examBookPagesDisplay" class="text-xl sm:text-3xl font-black text-[#874404] tracking-wide leading-snug pt-0.5"></div>
-          </div>
-
           <!-- รูปภาพวางบนสุดของทุกข้อ ไม่คั่นระหว่างโจทย์กับช้อยส์ -->
           <div id="examImageWrapper" class="hidden border border-[#ded5c5] rounded-2xl overflow-hidden bg-[#faf8f4] flex flex-col items-center justify-center p-3 space-y-2">
             <span id="examImageTitle" class="text-xs font-bold text-[#5c5042] self-start px-1">📷 ภาพประกอบเอกสาร:</span>
@@ -2785,28 +2733,12 @@
       <div id="readingTimerProgressBar" class="bg-[#bc6c25] h-1.5 transition-all duration-300" style="width: 100%"></div>
     </div>
 
-    <div class="flex-1 bg-[#ede8dc] flex items-center justify-center overflow-auto p-3 select-none relative">
+    <div class="flex-1 bg-[#ede8dc] flex items-center justify-center overflow-auto p-2 select-none relative">
       <img id="docViewerImage" class="max-h-[75vh] w-auto max-w-full object-contain shadow-sm rounded-lg">
-      <!-- การ์ดแจ้งชื่อหนังสือและขอบเขตหน้า (ใช้แทนรูปเมื่อเลือกโหมดเปิดหนังสือ) -->
-      <div id="docViewerBookModeCard" class="hidden max-w-2xl w-full bg-[#fcfbf9] border-2 border-[#606c38] rounded-3xl p-6 sm:p-10 shadow-md text-center space-y-5 my-auto">
-        <div class="text-5xl">📖</div>
-        <div class="inline-block bg-[#e6ede1] text-[#283618] border border-[#a3b18a] text-xs font-black px-3 py-1 rounded-full">
-          โหมดเปิดหนังสือเรียนจริง (ไม่อัปรูป)
-        </div>
-        <div class="space-y-1.5">
-          <div class="text-xs sm:text-sm font-bold text-[#716556]">📚 หนังสือที่ต้องเปิดอ่าน:</div>
-          <div id="docViewerBookNameText" class="text-xl sm:text-3xl font-black text-[#283618] leading-snug break-words"></div>
-        </div>
-        <div class="p-4 sm:p-6 rounded-2xl bg-[#faedd8] border-2 border-[#bc6c25] space-y-2">
-          <div class="text-xs sm:text-sm font-black text-[#783902]">📄 ขอบเขตหน้าที่ต้องอ่าน:</div>
-          <div id="docViewerBookScopeText" class="text-2xl sm:text-4xl font-black text-[#874404] leading-tight break-words"></div>
-        </div>
-        <p class="text-xs text-[#716556]">กรุณาเปิดหนังสือตามชื่อหนังสือและขอบเขตหน้าด้านบนเพื่ออ่านทำความเข้าใจก่อนเริ่มทำข้อสอบ</p>
-      </div>
     </div>
 
     <div class="bg-[#fbf9f5] rounded-b-2xl p-3 border-t border-[#ded5c5] flex flex-wrap items-center justify-between gap-2 shadow-xs">
-      <div id="docViewerNavButtons" class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5">
         <button type="button" onclick="navigateDocPage(-1)" class="bg-[#ede7db] hover:bg-[#ded6c4] text-[#42392e] font-bold px-3 py-1.5 rounded-lg text-xs">⬅️ หน้าก่อน</button>
         <button type="button" onclick="navigateDocPage(1)" class="bg-[#ede7db] hover:bg-[#ded6c4] text-[#42392e] font-bold px-3 py-1.5 rounded-lg text-xs">หน้าถัดไป ➡️</button>
       </div>
@@ -2824,7 +2756,7 @@
     <div class="bg-[#fbf9f5] rounded-t-2xl p-3 border-b border-[#ded5c5] flex items-center justify-between shadow-xs">
       <div class="flex items-center gap-2">
         <span class="text-xl">🖼️</span>
-        <h3 id="quickDocModalTitle" class="font-black text-sm sm:text-base text-[#383127]">เอกสารรูปภาพเนื้อหาประกอบการเรียน</h3>
+        <h3 class="font-black text-sm sm:text-base text-[#383127]">เอกสารรูปภาพเนื้อหาประกอบการเรียน</h3>
       </div>
       <div class="flex items-center gap-2">
         <span id="quickDocPageIndicator" class="text-xs font-bold bg-[#e6ede1] text-[#2c4731] px-2.5 py-1 rounded-lg">หน้า 1 / 1</span>
@@ -2832,28 +2764,12 @@
       </div>
     </div>
 
-    <div class="flex-1 bg-[#ede8dc] flex items-center justify-center overflow-auto p-3">
+    <div class="flex-1 bg-[#ede8dc] flex items-center justify-center overflow-auto p-2">
       <img id="quickDocImage" class="max-h-[75vh] w-auto max-w-full object-contain rounded-lg shadow-sm">
-      <!-- การ์ดแจ้งชื่อหนังสือและขอบเขตหน้า (ใช้แทนรูปเมื่อเลือกโหมดเปิดหนังสือ) -->
-      <div id="quickDocBookModeCard" class="hidden max-w-2xl w-full bg-[#fcfbf9] border-2 border-[#606c38] rounded-3xl p-6 sm:p-8 shadow-md text-center space-y-4 my-auto">
-        <div class="text-4xl">📖</div>
-        <div class="space-y-1">
-          <div class="text-xs font-bold text-[#716556]">📚 หนังสือที่ใช้อ่านประกอบ:</div>
-          <div id="quickDocBookNameText" class="text-xl sm:text-2xl font-black text-[#283618] leading-snug break-words"></div>
-        </div>
-        <div class="p-4 rounded-2xl bg-[#faedd8] border-2 border-[#bc6c25] space-y-1.5">
-          <div class="text-xs font-black text-[#783902]">📄 ขอบเขตหน้าที่ต้องอ่านทั้งหมด:</div>
-          <div id="quickDocBookScopeText" class="text-2xl sm:text-3xl font-black text-[#874404] leading-tight break-words"></div>
-        </div>
-        <div id="quickDocCurrentQPagesBox" class="hidden p-4 rounded-2xl bg-[#eef2e6] border-2 border-[#606c38] space-y-1">
-          <div class="text-xs font-black text-[#283618]">📍 หน้าสำหรับข้อที่กำลังทำ:</div>
-          <div id="quickDocCurrentQPagesText" class="text-xl sm:text-3xl font-black text-[#344622] leading-tight break-words"></div>
-        </div>
-      </div>
     </div>
 
     <div class="bg-[#fbf9f5] rounded-b-2xl p-3 border-t border-[#ded5c5] flex justify-between items-center">
-      <div id="quickDocNavButtons" class="flex gap-2">
+      <div class="flex gap-2">
         <button type="button" onclick="navigateQuickDoc(-1)" class="bg-[#ede7db] hover:bg-[#ded6c4] text-[#42392e] font-bold px-3 py-1.5 rounded-lg text-xs">⬅️ หน้าก่อน</button>
         <button type="button" onclick="navigateQuickDoc(1)" class="bg-[#ede7db] hover:bg-[#ded6c4] text-[#42392e] font-bold px-3 py-1.5 rounded-lg text-xs">หน้าถัดไป ➡️</button>
       </div>
@@ -2882,7 +2798,6 @@
         <div id="inspectImageSection" class="border border-[#ded5c5] rounded-2xl p-3 bg-[#faf8f4] flex flex-col items-center justify-center min-h-[140px] space-y-2">
           <canvas id="inspectCanvas" class="max-w-full max-h-56 object-contain rounded-xl shadow-2xs bg-white"></canvas>
           <span id="inspectNoImageLabel" class="hidden text-xs text-[#9a8c7b] font-semibold">❌ ข้อนี้ไม่มีรูปภาพประกอบ</span>
-          <div id="inspectBookPageBadge" class="hidden w-full p-3.5 rounded-2xl bg-[#fdf8ef] border-2 border-[#bc6c25] text-center space-y-1"></div>
           <div id="inspectImageActionGroup" class="flex gap-2 pt-1">
             <label class="cursor-pointer bg-[#606c38] hover:bg-[#4d572d] text-[#fefae0] font-bold px-3 py-1.5 rounded-xl text-xs transition shadow-xs flex items-center gap-1">
               🖼️ แนบ/เปลี่ยนรูปภาพข้อนี้
@@ -2900,21 +2815,6 @@
         </div>
 
         <div id="inspectChoicesSection" class="space-y-2">
-          <!-- กล่องปุ่มเปิดดูเฉลยแบบวิดีโอระหว่างตรวจสอบ (โหมดเจนจากข้อสอบ) -->
-          <div id="inspectVideoSolutionBox" class="hidden p-3 rounded-2xl bg-gradient-to-r from-[#bc6c25] to-[#a85819] text-[#fefae0] border-2 border-[#783902] shadow-sm flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-2xl shrink-0">🎬</span>
-              <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-black leading-tight">เฉลยแบบวิดีโอ</div>
-                <div id="inspectVideoSolutionUrlPreview" class="text-[10px] sm:text-[11px] text-[#fdf3e7]/90 truncate max-w-[220px] sm:max-w-md"></div>
-              </div>
-            </div>
-            <a id="inspectVideoSolutionLink" href="#" target="_blank" rel="noopener noreferrer"
-               class="bg-[#fefae0] hover:bg-white text-[#783902] font-black text-xs px-3.5 py-2 rounded-xl shadow-xs border border-[#e4ceaa] transition shrink-0 no-underline">
-              ▶ เปิดดูเฉลยแบบวิดีโอ ↗
-            </a>
-          </div>
-
           <div id="inspectMismatchBanner" class="hidden p-3 rounded-xl border-2 border-[#d9534f] bg-[#fdf2ef] text-[#7f231c] text-xs flex flex-wrap items-center justify-between gap-2">
             <div id="inspectMismatchText" class="font-bold leading-relaxed"></div>
             <button type="button" id="btnAutoFixInspectMismatch" class="bg-[#bc6c25] hover:bg-[#9c581e] text-[#fefae0] font-black px-3 py-1.5 rounded-lg text-[11px] shadow-2xs transition shrink-0">
@@ -2926,31 +2826,14 @@
             <span id="inspectChoiceEditHint" class="hidden text-[10px] font-black text-[#344622] bg-[#e6ede1] px-2 py-0.5 rounded-md border border-[#c4d6bc]">✏️ กด "แก้ช้อยส์" เพื่อแก้ไขข้อความ หรือกดที่ตัวเลือกเพื่อตั้งเป็นเฉลยที่ถูกใหม่</span>
           </div>
           <div id="inspectChoicesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
-          <div id="inspectExpBox" class="p-3 bg-[#eef2e6] border border-[#c4d6bc] rounded-xl text-xs text-[#213726] leading-relaxed space-y-2">
+          <div id="inspectExpBox" class="p-3 bg-[#eef2e6] border border-[#c4d6bc] rounded-xl text-xs text-[#213726] leading-relaxed space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-bold">คำอธิบาย / เฉลย:</span>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" id="btnEditInspectExp" onclick="openExplanationInlineEditorInInspector()" class="bg-[#faedd8] hover:bg-[#f1dec0] text-[#5c4016] border border-[#dec297] font-bold px-2.5 py-1 rounded-lg text-[11px] transition flex items-center gap-1 shadow-2xs">
-                  ✏️ แก้ไขเฉลย
-                </button>
-                <button type="button" id="btnDeleteInspectExp" onclick="deleteCurrentInspectedExplanation()" class="bg-[#faebe6] hover:bg-[#f3d9d2] text-[#8c3a27] border border-[#e8c2ba] font-bold px-2.5 py-1 rounded-lg text-[11px] transition flex items-center gap-1 shadow-2xs disabled:opacity-45 disabled:cursor-not-allowed">
-                  🗑️ ลบอธิบายเฉลย
-                </button>
-              </div>
+              <span class="font-bold">คำอธิบาย:</span>
+              <button type="button" id="btnDeleteInspectExp" onclick="deleteCurrentInspectedExplanation()" class="bg-[#faebe6] hover:bg-[#f3d9d2] text-[#8c3a27] border border-[#e8c2ba] font-bold px-2.5 py-1 rounded-lg text-[11px] transition flex items-center gap-1 shadow-2xs disabled:opacity-45 disabled:cursor-not-allowed">
+                🗑️ ลบอธิบายเฉลย
+              </button>
             </div>
             <div id="inspectExpText"></div>
-            <div id="inspectExpEditor" class="hidden pt-2 border-t border-[#c4d6bc] space-y-2">
-              <div class="text-[11px] font-bold text-[#344622]">✏️ แก้ไขข้อความในเฉลย (กด Ctrl+Enter เพื่อบันทึก หรือ Esc เพื่อยกเลิก):</div>
-              <textarea id="inspectExpEditInput" rows="5" class="w-full border border-[#a3b18a] rounded-xl p-2.5 text-xs font-mono bg-white text-[#383127] focus:outline-none focus:ring-2 focus:ring-[#606c38] leading-relaxed" placeholder="พิมพ์ข้อความเฉลยใหม่..." onkeydown="if(event.key==='Escape'){closeExplanationInlineEditorInInspector();} else if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();saveEditedExplanationInInspector();}"></textarea>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="saveEditedExplanationInInspector()" class="bg-[#606c38] hover:bg-[#4d572d] text-[#fefae0] font-black px-3 py-1.5 rounded-lg text-[11px] transition shadow-2xs">
-                  💾 บันทึกเฉลย
-                </button>
-                <button type="button" onclick="closeExplanationInlineEditorInInspector()" class="bg-[#ede7db] hover:bg-[#ded6c4] text-[#42392e] font-bold px-3 py-1.5 rounded-lg text-[11px] transition">
-                  ยกเลิก
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </div>
