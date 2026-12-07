@@ -5,14 +5,14 @@
 - 02_CUSTOM_STYLES                     : CSS Animation (flash-correct/wrong, floating emoji, seg-box, 3-col table, landscape)
 - 03_EMOJI_FLOATING_UI                 : แถบอิโมจิ และแถบส่งเสียงอ่าน TTS (1.5x)
 - 04_DASHBOARD_HEADER_AND_PACK         : แถบหัวเว็บ, ปุ่ม Live Monitor/Import/Export และคลังแท็บบทเรียน + ปุ่มสลับ 4 โหมด
-- 05_STANDARD_MODE_SETTINGS            : [โหมด 1] ตั้งค่าหัวข้อ, จำนวนข้อรอบ 1-2, นโยบายรูปภาพ, เวลาอ่าน
+- 05_STANDARD_MODE_SETTINGS            : [โหมด 1] ตั้งค่าหัวข้อ, จำนวนข้อรอบ 1-2, นโยบายรูปภาพ, เวลาอ่าน, สวิตช์ อัปรูป/เปิดหนังสือ
 - 06_STANDARD_STEPS_1_TO_5             : [โหมด 1] ขั้นตอน 1-5 (ล้างฟอร์ม, เรื่องอ่านเล่น 2 เรื่อง, Prompt+JSON รอบ 1 & รอบ 2)
 - 07_STANDARD_STEPS_6_TO_10            : [โหมด 1] ขั้นตอน 6-10 (Cloze สูตร, อัปโหลดรูป, Inspector, เจนแท็บบทเรียน)
 - 08_EXAM_PAPER_MODE_PIPELINE          : [โหมด 2: เจนจากข้อสอบ] ตั้งค่า 2 มิติ + ตัวอย่างตัวเลขง่ายๆ + โจทย์เสมือนในรูป + ครอปรูป + Inspector
 - 08B_READING_EXERCISE_MODE_PIPELINE   : [โหมด 3: เจนจากแบบฝึกหัด] ตั้งค่า, Prompt 1 (บทความ), Prompt 2 (ประกบ), Prompt 3 (ถอดโจทย์จริง)
 - 08C_COPY_EXAM_MODE_PIPELINE          : [โหมด 4: คัดลอกโจทย์] ตั้งค่า, อัปโหลดรูปเรียงหน้า (ไม่บังคับ), Prompt/รหัสต่อคิวอัตโนมัติ (รองรับรูปเกินรอบเดียว), วาง JSON, Inspector
 - 09_MODAL_STORY_READER                : หน้าต่างอ่านบทสนทนาอ่านเล่น
-- 10_PAGE_EXAM_PORTAL                  : [โหมด 1] ห้องสอบเสมือนจริง (จับเวลา, ประท้วง, ไม่เข้าใจ, วนข้อผิด)
+- 10_PAGE_EXAM_PORTAL                  : [โหมด 1] ห้องสอบเสมือนจริง (จับเวลา, ประท้วง, ไม่เข้าใจ, วนข้อผิด, ป้ายเลขหน้าหนังสือ)
 - 11_PAGE_EXAM_PAPER_PORTAL            : [โหมด 2] ห้องเรียนจากข้อสอบ (รอบแรก 6 ช้อยส์ -> ขั้นตอน+หลักการ+ตัวอย่าง -> สูตร -> โจทย์เสมือน -> รอบสุดท้าย)
 - 11B_PAGE_READING_EXERCISE_PORTAL     : [โหมด 3] ห้องเรียนวิชาอ่าน (บทความสลับสีประโยคย่อย + แบบฝึกประกบ + แบบฝึกจริง)
 - 11C_PAGE_LEARNER_PORTAL              : หน้าแรกสำหรับผู้เรียน (โหลดบทเรียน Excel จากเซิร์ฟเวอร์ลงมาทำ / ดูบทเรียนในเครื่อง)
@@ -20,9 +20,9 @@
 - 12_FLOATING_PRACTICE_BAR_AND_POPUP   : แถบปุ่มลอย "โจทย์" และสลับโหมด "แนวนอน"
 - 13_PAGE_CLOZE_PRACTICE               : [โหมด 1] หน้าท่องจำสูตร Cloze Mastery Cards
 - 14_SECTION_RESULT_SUMMARY            : หน้าสรุปผลคะแนน, สถิติเวลา/ทิ้งจอ, ดาวน์โหลดข้อที่ต้องทวน, แคปภาพ PNG
-- 15_MODAL_DOCUMENT_READER             : หน้าต่างอ่านเอกสาร (จำกัดเวลารอบแรก / ไม่จำกัดเวลาก่อนปลายภาค)
-- 16_MODAL_QUICK_CONTENT_VIEWER        : ป๊อปอัปเปิดดูรูปเนื้อหาด่วนระหว่างทำข้อสอบ
-- 17_MODAL_QUESTION_INSPECTOR          : หน้าต่างตรวจสอบข้อสอบทุกรายการ (รองรับทั้งโหมด 1, 2, 3, 4)
+- 15_MODAL_DOCUMENT_READER             : หน้าต่างอ่านเอกสาร/หนังสือ (จำกัดเวลารอบแรก / ไม่จำกัดเวลาก่อนปลายภาค)
+- 16_MODAL_QUICK_CONTENT_VIEWER        : ป๊อปอัปเปิดดูรูปเนื้อหา/หน้าหนังสือด่วนระหว่างทำข้อสอบ
+- 17_MODAL_QUESTION_INSPECTOR          : หน้าต่างตรวจสอบและแก้ไขข้อสอบ/เฉลยทุกรายการ + ปุ่มเฉลยแบบวิดีโอ
 - 18_MODAL_LIVE_MONITOR                : หน้าต่าง Live Monitor แสดงผลเรียลไทม์ + รายงานค้างโหลด + Dev Console Bar (Save/Test/Inject)
 - 18B_MODAL_SERVER_LESSONS             : หน้าต่างจัดการคลังบทเรียน Excel บนเซิร์ฟเวอร์ (สำหรับครูผู้สร้าง)
 
@@ -42,6 +42,7 @@
 - 31_JS_EXAM_PAPER_FORM_AND_CROPPER    : [โหมด 2] EP_PROMPT_TEMPLATES, Cropper Canvas, Excel Form IO
 - 32_JS_EXAM_PAPER_RUNTIME_AND_FLOATING_BAR : [โหมด 2] Flow 4 ขั้น (stage1 -> steps -> formulas -> similar -> final), Floating Practice Bar & Landscape
 - 33_JS_READING_EXERCISE_STUDIO_AND_RUNTIME : [โหมด 3] RE_PROMPT_TEMPLATES, Form & Runtime วิชาอ่าน
+- 33B_JS_INSPECTOR_EDIT_VIDEO_AND_BOOK_MODE : แก้ข้อความเฉลย, ปุ่มวิดีโอตอนตรวจ, สวิตช์อัปรูป/เปิดหนังสือแทน (Prompt, Reader, Exam Portal, Excel/Local)
 - 34_JS_DEV_CONSOLE_SAVE_TEST_INJECT   : ระบบ Console Bar (Save/Load Snapshot, Stage Injection ข้ามด่าน, ปุ่ม Self-Test ปุ่มเดียวในตัว)
 - 35_JS_LEARNER_PORTAL_AND_SERVER_LESSONS : ระบบหน้าผู้เรียน, อัปโหลด/โหลด Excel จากเซิร์ฟเวอร์ (Firebase + Local Fallback), Hook สลับหน้าพอร์ทัล
 - 36_JS_COPY_EXAM_STUDIO_AND_RUNTIME   : [โหมด 4] CE_PROMPT_TEMPLATES, Batch/Continuation Prompt อัตโนมัติ, Runtime + ลิงก์เฉลยหลังตอบ, Excel/Monitor/Inspector Hooks + ปิดแท็ก HTML
@@ -14165,6 +14166,1095 @@ SEARCH:
     }
 <!-- [/BLOCK:33_JS_READING_EXERCISE_STUDIO_AND_RUNTIME] -->
 
+<!-- [BLOCK:33B_JS_INSPECTOR_EDIT_VIDEO_AND_BOOK_MODE] -->
+    // =========================================================================
+    // [BLOCK 33B] แก้ไขข้อความเฉลยใน Inspector + ปุ่มเฉลยแบบวิดีโอตอนตรวจ + โหมดเปิดหนังสือแทนการอัปรูป
+    // =========================================================================
+    window.currentFormBookScope = window.currentFormBookScope || null;
+
+    function isStdBookModeEnabled() {
+      return Boolean(document.getElementById('stdBookModeToggle')?.checked);
+    }
+
+    function getStdBookName() {
+      return (document.getElementById('stdBookNameInput')?.value || "").trim();
+    }
+
+    function normalizeBookPagesArray(rawPages) {
+      if (rawPages === null || rawPages === undefined) return [];
+      const arr = Array.isArray(rawPages) ? rawPages : [rawPages];
+      const out = [];
+      arr.forEach(item => {
+        if (item === null || item === undefined) return;
+        const s = String(item).trim();
+        if (!s) return;
+        s.split(/[,，、]+|\s+และ\s+/).forEach(part => {
+          const clean = part.replace(/^หน้า\s*/i, '').trim();
+          if (clean && !out.includes(clean)) out.push(clean);
+        });
+      });
+      return out;
+    }
+
+    function computeFallbackBookScopeFromQuestions(questions, bookName = "") {
+      const allPages = [];
+      (Array.isArray(questions) ? questions : []).forEach(q => {
+        normalizeBookPagesArray(q.book_pages || q.book_page || q.pages).forEach(p => {
+          if (!allPages.includes(p)) allPages.push(p);
+        });
+      });
+      if (allPages.length === 0 && !bookName) return null;
+      const sorted = [...allPages].sort((a, b) => {
+        const na = parseFloat(a), nb = parseFloat(b);
+        if (!isNaN(na) && !isNaN(nb)) return na - nb;
+        return a.localeCompare(b, 'th');
+      });
+      const rangeText = sorted.length > 0 ? `หน้า ${sorted.join(', ')}` : "";
+      return {
+        book_name: bookName || getStdBookName() || "",
+        page_range: rangeText,
+        reading_note: ""
+      };
+    }
+
+    function syncStdBookModeToggleUi() {
+      const toggle = document.getElementById('stdBookModeToggle');
+      const isBook = Boolean(toggle?.checked);
+      const leftBtn = document.getElementById('stdBookModeLeftLabel');
+      const rightBtn = document.getElementById('stdBookModeRightLabel');
+      const bookWrap = document.getElementById('stdBookNameWrapper');
+
+      if (leftBtn) {
+        leftBtn.className = !isBook
+          ? "text-xs font-black px-2.5 py-1 rounded-lg bg-[#e6ede1] text-[#283618] border border-[#a3b18a] transition cursor-pointer shadow-2xs"
+          : "text-xs font-bold px-2.5 py-1 rounded-lg bg-[#f5f1e8] text-[#716556] border border-[#ded5c5] transition cursor-pointer";
+      }
+      if (rightBtn) {
+        rightBtn.className = isBook
+          ? "text-xs font-black px-2.5 py-1 rounded-lg bg-[#faedd8] text-[#874404] border border-[#dda15e] transition cursor-pointer shadow-2xs"
+          : "text-xs font-bold px-2.5 py-1 rounded-lg bg-[#f5f1e8] text-[#716556] border border-[#ded5c5] transition cursor-pointer";
+      }
+      if (bookWrap) {
+        if (isBook) bookWrap.classList.remove('hidden');
+        else bookWrap.classList.add('hidden');
+      }
+    }
+
+    function setStdBookMode(enabled) {
+      const toggle = document.getElementById('stdBookModeToggle');
+      if (!toggle) return;
+      const targetVal = Boolean(enabled);
+      if (toggle.checked === targetVal) {
+        syncStdBookModeToggleUi();
+        return;
+      }
+      toggle.checked = targetVal;
+      handleStdBookModeToggleChange();
+    }
+
+    function handleStdBookModeToggleChange() {
+      syncStdBookModeToggleUi();
+      const r1Box = document.getElementById('promptRound1Box');
+      const r2Box = document.getElementById('promptRound2Box');
+      if (r1Box) { r1Box.dataset.userEdited = "false"; r1Box.value = ""; }
+      if (r2Box) { r2Box.dataset.userEdited = "false"; r2Box.value = ""; }
+      if (!isStdBookModeEnabled()) {
+        window.currentFormBookScope = null;
+      }
+      if (typeof buildAllPrompts === 'function') buildAllPrompts();
+      if (typeof updateAllStepBadges === 'function') updateAllStepBadges();
+      if (typeof saveFormToLocalStorage === 'function') saveFormToLocalStorage(false);
+    }
+
+    function handleStdBookNameChange() {
+      if (window.currentFormBookScope) {
+        window.currentFormBookScope.book_name = getStdBookName();
+      }
+      const r1Box = document.getElementById('promptRound1Box');
+      const r2Box = document.getElementById('promptRound2Box');
+      if (r1Box && r1Box.dataset.userEdited !== "true") r1Box.value = "";
+      if (r2Box && r2Box.dataset.userEdited !== "true") r2Box.value = "";
+      if (typeof buildAllPrompts === 'function') buildAllPrompts();
+      if (typeof saveFormToLocalStorage === 'function') saveFormToLocalStorage(false);
+    }
+
+    function isBookModeModule(mod) {
+      if (!mod) return false;
+      if (mod.bookMode === true) return true;
+      const hasImages = Array.isArray(mod.uploadedImages) && mod.uploadedImages.length > 0;
+      return Boolean(!hasImages && mod.bookScope && (mod.bookScope.book_name || mod.bookScope.page_range));
+    }
+
+    function getModuleBookScopeDisplay(mod) {
+      if (!mod) return { bookName: "หนังสือเรียนตามที่กำหนด", pageRange: "ตามขอบเขตที่กำหนด", readingNote: "" };
+      const scope = mod.bookScope || {};
+      const bookName = (scope.book_name || mod.bookName || "").trim() || "หนังสือเรียนตามที่กำหนด";
+      let pageRange = (scope.page_range || "").trim();
+      const readingNote = (scope.reading_note || "").trim();
+
+      if (!pageRange) {
+        const collected = [];
+        [...(mod.quizSets?.round1 || []), ...(mod.quizSets?.round2 || [])].forEach(q => {
+          normalizeBookPagesArray(q.book_pages || q.book_page || q.pages).forEach(p => {
+            if (!collected.includes(p)) collected.push(p);
+          });
+        });
+        pageRange = collected.length > 0 ? `หน้า ${collected.join(', ')}` : "ตามหัวข้อบทเรียนในหนังสือ";
+      }
+      return { bookName, pageRange, readingNote };
+    }
+
+    window.isStdBookModeEnabled = isStdBookModeEnabled;
+    window.getStdBookName = getStdBookName;
+    window.setStdBookMode = setStdBookMode;
+    window.handleStdBookModeToggleChange = handleStdBookModeToggleChange;
+    window.handleStdBookNameChange = handleStdBookNameChange;
+    window.isBookModeModule = isBookModeModule;
+    window.getModuleBookScopeDisplay = getModuleBookScopeDisplay;
+    window.normalizeBookPagesArray = normalizeBookPagesArray;
+
+    // --- Inspector: แก้ไขข้อความเฉลย + ปุ่มเฉลยแบบวิดีโอ + แสดงเลขหน้าหนังสือ ---
+    function getInspectorRawExplanationText(setKey, idx) {
+      const q = typeof getMutableInspectorItem === 'function' ? getMutableInspectorItem(setKey, idx) : null;
+      if (!q) return "";
+      if (setKey === 'ep_round1' || setKey === 'ep_final') {
+        const sol = q.full_solution !== undefined ? q.full_solution : q.exp;
+        if (Array.isArray(sol) || (typeof sol === 'object' && sol !== null)) {
+          return JSON.stringify(sol, null, 2);
+        }
+        return String(sol || "");
+      }
+      if (setKey === 'ep_formulas') return String(q.usage_note || "");
+      if (setKey === 'cloze') return String(q.note || "");
+      if (setKey === 'story' || setKey === 'stories') return String(q.damage_summary || q.summary || "");
+      return String(q.exp || "");
+    }
+
+    function openExplanationEditorInInspector() {
+      if (typeof inspectingRound === 'undefined' || inspectingRound === 're_articles') return;
+      const editor = document.getElementById('inspectExpEditor');
+      const inp = document.getElementById('inspectExpEditInput');
+      if (!editor || !inp) return;
+
+      if (!editor.classList.contains('hidden')) {
+        closeExplanationEditorInInspector();
+        return;
+      }
+      inp.value = getInspectorRawExplanationText(inspectingRound, inspectingIndex);
+      editor.classList.remove('hidden');
+      inp.focus();
+      try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (_) {}
+    }
+
+    function closeExplanationEditorInInspector() {
+      document.getElementById('inspectExpEditor')?.classList.add('hidden');
+    }
+
+    function saveEditedExplanationInInspector() {
+      if (typeof inspectingRound === 'undefined' || typeof inspectingIndex === 'undefined') return;
+      if (inspectingRound === 're_articles') return;
+
+      const q = typeof getMutableInspectorItem === 'function' ? getMutableInspectorItem(inspectingRound, inspectingIndex) : null;
+      const inp = document.getElementById('inspectExpEditInput');
+      if (!q || !inp) return;
+
+      const trimmed = inp.value.trim();
+      const cleanVal = typeof cleanAiArtifacts === 'function' ? cleanAiArtifacts(trimmed) : trimmed;
+
+      if (inspectingRound === 'ep_round1' || inspectingRound === 'ep_final') {
+        if ((trimmed.startsWith('[') && trimmed.endsWith(']')) || (trimmed.startsWith('{') && trimmed.endsWith('}'))) {
+          try {
+            q.full_solution = JSON.parse(trimmed);
+          } catch (err) {
+            alert("⚠️ รูปแบบ JSON ตาราง 3 คอลัมน์ไม่ถูกต้อง กรุณาตรวจสอบ:\n" + err.message);
+            inp.focus();
+            return;
+          }
+        } else {
+          q.full_solution = cleanVal;
+        }
+        q.exp = typeof q.full_solution === 'string' ? q.full_solution : (q.exp || "");
+      } else if (inspectingRound === 'ep_formulas') {
+        q.usage_note = cleanVal;
+      } else if (inspectingRound === 'cloze') {
+        q.note = cleanVal;
+      } else if (inspectingRound === 'story' || inspectingRound === 'stories') {
+        q.damage_summary = cleanVal;
+        if (q.summary !== undefined) q.summary = cleanVal;
+      } else {
+        q.exp = cleanVal;
+        if (q.full_solution !== undefined) q.full_solution = cleanVal;
+      }
+
+      delete q._answerMismatch;
+      closeExplanationEditorInInspector();
+      if (typeof syncFormBoxesAfterInspectorEdit === 'function') syncFormBoxesAfterInspectorEdit(inspectingRound);
+      if (typeof renderInspectorCurrent === 'function') renderInspectorCurrent();
+      if (typeof showToast === 'function') showToast("💾 บันทึกข้อความเฉลยเรียบร้อย!");
+    }
+
+    function enhanceClozeInspectorEditor() {
+      if (typeof inspectingRound === 'undefined' || inspectingRound !== 'cloze') return;
+      const q = typeof getMutableInspectorItem === 'function' ? getMutableInspectorItem('cloze', inspectingIndex) : null;
+      const choicesList = document.getElementById('inspectChoicesList');
+      if (!q || !choicesList) return;
+
+      choicesList.innerHTML = `
+        <div class="p-3 bg-[#faedd8] border border-[#e4ceaa] rounded-xl text-[#7a4c26] col-span-2 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold">เฉลยที่บัง: <span class="font-black text-[#383127]">${typeof renderMathHtml === 'function' ? renderMathHtml(q.hidden || '') : (q.hidden || '')}</span></div>
+            <button type="button" onclick="openClozeHiddenEditorInInspector()" class="bg-white hover:bg-[#fdf8f0] text-[#5c4016] border border-[#dec297] font-black px-2.5 py-1 rounded-lg text-[11px] transition">
+              ✏️ แก้เฉลยที่บัง
+            </button>
+          </div>
+          <div id="inspectClozeHiddenEditor" class="hidden pt-2 border-t border-[#dec297] space-y-2">
+            <input type="text" id="inspectClozeHiddenInput" class="w-full border border-[#cfc3af] rounded-xl px-3 py-1.5 text-xs font-mono bg-white text-[#383127] focus:outline-none focus:ring-2 focus:ring-[#bc6c25]" placeholder="พิมพ์คำตอบ/สูตรที่บังใหม่...">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="saveClozeHiddenInInspector()" class="bg-[#606c38] hover:bg-[#4d572d] text-[#fefae0] font-black px-3 py-1 rounded-lg text-[11px] transition">💾 บันทึก</button>
+              <button type="button" onclick="document.getElementById('inspectClozeHiddenEditor').classList.add('hidden')" class="bg-[#ede7db] text-[#42392e] font-bold px-3 py-1 rounded-lg text-[11px] transition">ยกเลิก</button>
+            </div>
+          </div>
+        </div>
+      `;
+      const inp = document.getElementById('inspectClozeHiddenInput');
+      if (inp) inp.value = String(q.hidden || "");
+    }
+
+    function openClozeHiddenEditorInInspector() {
+      const box = document.getElementById('inspectClozeHiddenEditor');
+      const inp = document.getElementById('inspectClozeHiddenInput');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden') && inp) inp.focus();
+    }
+
+    function saveClozeHiddenInInspector() {
+      const q = typeof getMutableInspectorItem === 'function' ? getMutableInspectorItem('cloze', inspectingIndex) : null;
+      const inp = document.getElementById('inspectClozeHiddenInput');
+      if (!q || !inp) return;
+      const val = typeof cleanAiArtifacts === 'function' ? cleanAiArtifacts(inp.value.trim()) : inp.value.trim();
+      if (!val) {
+        alert("⚠️ กรุณากรอกคำตอบที่บังก่อนบันทึกครับ");
+        inp.focus();
+        return;
+      }
+      q.hidden = val;
+      if (typeof syncFormBoxesAfterInspectorEdit === 'function') syncFormBoxesAfterInspectorEdit('cloze');
+      if (typeof renderInspectorCurrent === 'function') renderInspectorCurrent();
+      if (typeof showToast === 'function') showToast("💾 บันทึกเฉลยที่บังเรียบร้อย!");
+    }
+
+    function updateInspectorVideoBannerUi() {
+      const banner = document.getElementById('inspectVideoSolutionBanner');
+      const linkEl = document.getElementById('inspectVideoSolutionLink');
+      const missingHint = document.getElementById('inspectVideoMissingHint');
+      if (!banner || !linkEl) return;
+
+      if (typeof inspectingRound === 'undefined' || !inspectingRound.startsWith('ep_')) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const rawUrl = document.getElementById('epVideoUrlInput')?.value || (typeof epFormData !== 'undefined' ? epFormData.videoSolutionUrl : "") || "";
+      const cleanUrl = typeof normalizeEpVideoUrl === 'function' ? normalizeEpVideoUrl(rawUrl) : rawUrl.trim();
+
+      if (cleanUrl) {
+        linkEl.href = cleanUrl;
+        linkEl.classList.remove('hidden');
+        if (missingHint) missingHint.classList.add('hidden');
+        banner.classList.remove('hidden');
+      } else if (inspectingRound === 'ep_round1' || inspectingRound === 'ep_final') {
+        linkEl.classList.add('hidden');
+        if (missingHint) missingHint.classList.remove('hidden');
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function updateInspectorBookPageBadgeUi() {
+      const badge = document.getElementById('inspectBookPageBadge');
+      if (!badge || typeof inspectingRound === 'undefined') return;
+      if (inspectingRound !== 'round1' && inspectingRound !== 'round2') {
+        badge.classList.add('hidden');
+        return;
+      }
+      const q = typeof getMutableInspectorItem === 'function' ? getMutableInspectorItem(inspectingRound, inspectingIndex) : null;
+      const pages = normalizeBookPagesArray(q?.book_pages || q?.book_page || q?.pages);
+      if (pages.length > 0 || (inspectingRound === 'round1' && isStdBookModeEnabled())) {
+        const bName = getStdBookName() || window.currentFormBookScope?.book_name || "หนังสือที่กำหนด";
+        const pageStr = pages.length > 0 ? `หน้า ${pages.join(', ')}${pages.length > 1 ? ` (ใช้ ${pages.length} หน้า)` : ''}` : "ยังไม่ระบุเลขหน้า";
+        badge.innerText = `📖 หนังสือ: ${bName}  |  ${pageStr}`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    window.openExplanationEditorInInspector = openExplanationEditorInInspector;
+    window.closeExplanationEditorInInspector = closeExplanationEditorInInspector;
+    window.saveEditedExplanationInInspector = saveEditedExplanationInInspector;
+    window.openClozeHiddenEditorInInspector = openClozeHiddenEditorInInspector;
+    window.saveClozeHiddenInInspector = saveClozeHiddenInInspector;
+
+    (function installBlock33BHooks() {
+      if (window.__block33BHooksInstalled) return;
+      window.__block33BHooksInstalled = true;
+
+      // 1. ขยาย Inspector helper ให้รองรับ ce_questions และคง book_scope ใน round1
+      const origGetMutable = window.getMutableInspectorItem;
+      window.getMutableInspectorItem = function(setKey, idx) {
+        if (setKey === 'ce_questions') {
+          return (typeof ceFormData !== 'undefined' && Array.isArray(ceFormData.questions)) ? ceFormData.questions[idx] : null;
+        }
+        return origGetMutable ? origGetMutable.apply(this, arguments) : null;
+      };
+
+      const origSyncBoxes = window.syncFormBoxesAfterInspectorEdit;
+      window.syncFormBoxesAfterInspectorEdit = function(setKey) {
+        if (setKey === 'ce_questions') {
+          if (typeof syncCeQuestionsToFormAndStorage === 'function') syncCeQuestionsToFormAndStorage();
+          return;
+        }
+        if (setKey === 'round1' && window.currentFormBookScope) {
+          const box = document.getElementById('jsonRound1Box');
+          const list = (typeof currentFormQuizSets !== 'undefined' && currentFormQuizSets.round1) ? currentFormQuizSets.round1 : [];
+          if (box) {
+            box.value = list.length > 0 ? JSON.stringify({ book_scope: window.currentFormBookScope, questions: list }, null, 2) : "";
+          }
+          if (typeof updateAllStepBadges === 'function') updateAllStepBadges();
+          if (typeof saveFormToLocalStorage === 'function') saveFormToLocalStorage(false);
+          return;
+        }
+        return origSyncBoxes ? origSyncBoxes.apply(this, arguments) : undefined;
+      };
+
+      const origUpdateExpUi = window.updateInspectorExplanationBoxUi;
+      window.updateInspectorExplanationBoxUi = function() {
+        if (origUpdateExpUi) origUpdateExpUi.apply(this, arguments);
+        const editBtn = document.getElementById('btnEditInspectExp');
+        if (editBtn && typeof inspectingRound !== 'undefined') {
+          if (inspectingRound === 're_articles') editBtn.classList.add('hidden');
+          else editBtn.classList.remove('hidden');
+        }
+      };
+
+      if (typeof window.renderInspectorCurrent === 'function') {
+        const origRender33B = window.renderInspectorCurrent;
+        window.renderInspectorCurrent = function() {
+          closeExplanationEditorInInspector();
+          const res = origRender33B.apply(this, arguments);
+          enhanceClozeInspectorEditor();
+          updateInspectorVideoBannerUi();
+          updateInspectorBookPageBadgeUi();
+          return res;
+        };
+      }
+
+      if (typeof window.openInspectorForSet === 'function') {
+        const origOpen33B = window.openInspectorForSet;
+        window.openInspectorForSet = function() {
+          closeExplanationEditorInInspector();
+          document.getElementById('inspectVideoSolutionBanner')?.classList.add('hidden');
+          document.getElementById('inspectBookPageBadge')?.classList.add('hidden');
+          document.getElementById('btnEditInspectExp')?.classList.remove('hidden');
+          return origOpen33B.apply(this, arguments);
+        };
+      }
+
+      if (typeof window.navigateInspect === 'function') {
+        const origNav33B = window.navigateInspect;
+        window.navigateInspect = function() {
+          closeExplanationEditorInInspector();
+          return origNav33B.apply(this, arguments);
+        };
+      }
+
+      if (typeof window.closeInspectorModal === 'function') {
+        const origClose33B = window.closeInspectorModal;
+        window.closeInspectorModal = function() {
+          closeExplanationEditorInInspector();
+          return origClose33B.apply(this, arguments);
+        };
+      }
+
+      // 2. ปรับ Prompt โหมด 1 ตามสวิตช์ อัปรูป <-> ไม่อัปรูปให้เปิดหนังสือแทน
+      if (typeof window.buildAllPrompts === 'function') {
+        const origBuild33B = window.buildAllPrompts;
+        window.buildAllPrompts = function() {
+          origBuild33B.apply(this, arguments);
+          if (!isStdBookModeEnabled()) return;
+
+          const bookName = getStdBookName() || "(กรุณาระบุชื่อหนังสือ)";
+          const r1Policy = document.getElementById('round1ImagePolicy')?.value || 'always_image';
+          const r2Policy = document.getElementById('round2ImagePolicy')?.value || 'no_image';
+
+          const r1Box = document.getElementById('promptRound1Box');
+          if (r1Box && r1Policy !== 'no_image' && r1Box.dataset.userEdited !== "true") {
+            const bookPolicyR1 = r1Policy === 'always_image'
+              ? `[นโยบายเปิดหนังสืออ่านแทนการอัปรูป - รอบที่ 1]:\n- ผู้เรียนจะ "ไม่ได้ดูรูปภาพในระบบ" แต่จะเปิดอ่านจากหนังสือชื่อ: "${bookName}"\n- **การวิเคราะห์ขอบเขตหน้าหนังสือ (สำคัญมาก)**: ให้วิเคราะห์เนื้อหาทั้งหมดที่ใช้ในแบบฝึกหัดชุดนี้ แล้วสรุปขอบเขตหน้าที่ต้องเปิดอ่านทั้งหมดลงใน "book_scope" ("book_name", "page_range", "reading_note") เพื่อให้ระบบนำไปแจ้งผู้เรียนให้อ่านหนังสือก่อนทำ\n- **การระบุเลขหน้าในแบบฝึกหัดแต่ละข้อ**: บังคับให้ออกข้อสอบโดยอ้างอิงเนื้อหา แผนภาพ หรือข้อความในหนังสือเล่มนี้ทุกข้อ ("image_name": null, "crop": null) และต้องระบุเลขหน้าของหนังสือที่ใช้ในข้อนั้นลงใน "book_pages" (เช่น ["12"] หรือ ["12", "13"] หากข้อนั้นใช้มากกว่า 1 หน้าให้ระบุครบทุกหน้า)\n- สำคัญ: ให้อยู่ในขอบเขตเนื้อหาของหนังสือ/เอกสารที่กำหนดเท่านั้น`
+              : `[นโยบายเปิดหนังสืออ่านแทนการอัปรูป - รอบที่ 1]:\n- ผู้เรียนจะ "ไม่ได้ดูรูปภาพในระบบ" แต่สามารถเปิดดูหนังสือชื่อ: "${bookName}"\n- **การวิเคราะห์ขอบเขตหน้าหนังสือ (สำคัญมาก)**: ให้วิเคราะห์และสรุปขอบเขตหน้าที่เกี่ยวข้องทั้งหมดลงใน "book_scope" ("book_name", "page_range", "reading_note")\n- ข้อที่จำเป็นต้องเปิดดูหน้าหนังสือให้ระบุ "book_pages": ["12", "13"] (หากใช้มากกว่า 1 หน้าให้ใส่ครบทุกหน้า) ส่วนข้อที่ไม่ต้องเปิดให้กำหนด "book_pages": [] และกำหนด "image_name": null, "crop": null ทุกข้อ`;
+
+            const jsonBlockBook = `**ตอบกลับเป็น JSON Object ดิบเท่านั้น** (ฝังการวิเคราะห์ขอบเขตหน้าหนังสือ + รายการข้อสอบ):
+{
+  "book_scope": {
+    "book_name": "${bookName}",
+    "page_range": "หน้า ... - ...",
+    "reading_note": "สรุปหัวข้อ/เนื้อหาที่ต้องเปิดอ่านในหนังสือก่อนเริ่มทำแบบฝึกหัด..."
+  },
+  "questions": [
+    {
+      "q": "คำถามข้อที่ 1...",
+      "is_lesson": false,
+      "circuit": null,
+      "image_name": null,
+      "crop": null,
+      "book_pages": ["12", "13"],
+      "correct": "คำตอบที่ถูกต้อง",
+      "wrong": ["ตัวเลือกผิด 1", "ตัวเลือกผิด 2", "ตัวเลือกผิด 3"],
+      "exp": "แนวคิดหลัก...\\nประโยคย่อยที่อธิบายต่อ...\\n\\nย่อหน้าสรุป..."
+    }
+  ]
+}`;
+            let val = r1Box.value;
+            val = val.replace(/\[นโยบายรูปภาพรอบที่ 1\]:[\s\S]*?(?=\n\n\[กฎเหล็ก)/, bookPolicyR1);
+            val = val.replace(/\*\*ตอบกลับเป็น JSON Array ดิบเท่านั้น\*\*:[\s\S]*$/, jsonBlockBook);
+            r1Box.value = val;
+          }
+
+          const r2Box = document.getElementById('promptRound2Box');
+          if (r2Box && r2Policy !== 'no_image' && r2Box.dataset.userEdited !== "true") {
+            const bookPolicyR2 = `[นโยบายเปิดหนังสืออ่านแทนการอัปรูป - รอบที่ 2 (ปลายภาค)]:\n- ผู้เรียนจะไม่ได้ดูรูปในระบบ แต่หากจำเป็นให้เปิดอ่านจากหนังสือชื่อ: "${bookName}"\n- กำหนด "image_name": null, "crop": null และระบุเลขหน้าในหนังสือลงใน "book_pages": ["12", "13"] เฉพาะข้อที่ต้องเปิดดูจากหนังสือ`;
+            let val2 = r2Box.value;
+            val2 = val2.replace(/\[นโยบายรูปภาพรอบที่ 2 \(ปลายภาค\)\]:[\s\S]*?(?=\n\n\[กฎพิเศษ)/, bookPolicyR2);
+            val2 = val2.replace(/"image_name":\s*"image1\.jpg",\s*\n\s*"crop":\s*null,/g, `"image_name": null,\n    "crop": null,\n    "book_pages": ["12"],`);
+            r2Box.value = val2;
+          }
+        };
+      }
+
+      // 3. แปลง JSON รอบ 1 & รอบ 2 ที่รองรับทั้ง { book_scope, questions } และ Array
+      function parseStandardRoundJsonSafe(raw) {
+        if (!raw || typeof raw !== 'string') throw new Error("ไม่มีข้อมูล");
+        const parsed = typeof parseJsonFlexible === 'function' ? parseJsonFlexible(raw) : bulletproofJsonParse(raw);
+        let questionsArr = [];
+        let scopeObj = null;
+        if (Array.isArray(parsed)) {
+          questionsArr = parsed;
+        } else if (parsed && typeof parsed === 'object') {
+          questionsArr = Array.isArray(parsed.questions) ? parsed.questions : (Array.isArray(parsed.items) ? parsed.items : []);
+          scopeObj = parsed.book_scope || parsed.reading_scope || null;
+        }
+        if (!Array.isArray(questionsArr) || questionsArr.length === 0) {
+          throw new Error("ไม่พบรายการข้อสอบ");
+        }
+        return { questionsArr, scopeObj };
+      }
+
+      function formatParsedStandardQuestions(questionsArr) {
+        return questionsArr.map((item, idx) => {
+          const correctText = cleanAiArtifacts(item.correct);
+          const wrongList = (item.wrong || []).map(cleanAiArtifacts);
+          const targetIndex = Math.floor(Math.random() * 4);
+          let wIdx = 0;
+          const choices = [];
+          for (let i = 0; i < 4; i++) {
+            choices.push(i === targetIndex ? correctText : (wrongList[wIdx++] || "ตัวเลือก"));
+          }
+          return {
+            id: idx + 1,
+            q: cleanAiArtifacts(item.q),
+            is_lesson: item.is_lesson || false,
+            circuit: item.circuit || null,
+            image_name: item.image_name || null,
+            crop: item.crop || null,
+            book_pages: normalizeBookPagesArray(item.book_pages || item.book_page || item.pages),
+            correct: correctText,
+            wrong: wrongList,
+            exp: cleanAiArtifacts(item.exp || "ไม่มีคำอธิบาย"),
+            choices,
+            correctIndex: targetIndex,
+            attempts: 0,
+            wrongCount: 0,
+            isFirstTryCorrect: null,
+            isDisputed: false
+          };
+        });
+      }
+
+      function applyScopeFromRound1Parse(scopeObj, formattedQuestions) {
+        const bName = getStdBookName();
+        if (scopeObj && typeof scopeObj === 'object') {
+          window.currentFormBookScope = {
+            book_name: cleanAiArtifacts(scopeObj.book_name || bName || ""),
+            page_range: cleanAiArtifacts(scopeObj.page_range || scopeObj.pages || ""),
+            reading_note: cleanAiArtifacts(scopeObj.reading_note || scopeObj.note || "")
+          };
+          if (!window.currentFormBookScope.page_range) {
+            const fb = computeFallbackBookScopeFromQuestions(formattedQuestions, window.currentFormBookScope.book_name);
+            if (fb) window.currentFormBookScope.page_range = fb.page_range;
+          }
+          if (window.currentFormBookScope.book_name && document.getElementById('stdBookNameInput') && !bName) {
+            document.getElementById('stdBookNameInput').value = window.currentFormBookScope.book_name;
+          }
+        } else if (isStdBookModeEnabled() || formattedQuestions.some(q => q.book_pages && q.book_pages.length > 0)) {
+          window.currentFormBookScope = computeFallbackBookScopeFromQuestions(formattedQuestions, bName);
+        } else {
+          window.currentFormBookScope = null;
+        }
+      }
+
+      window.saveJsonToRound = function(roundKey) {
+        const box = roundKey === 'round1' ? document.getElementById('jsonRound1Box') : document.getElementById('jsonRound2Box');
+        const stepCard = roundKey === 'round1' ? document.getElementById('stepCard3') : document.getElementById('stepCard5');
+        const raw = box ? box.value.trim() : "";
+        if (!raw) return;
+
+        try {
+          const { questionsArr, scopeObj } = parseStandardRoundJsonSafe(raw);
+          const formatted = formatParsedStandardQuestions(questionsArr);
+          currentFormQuizSets[roundKey] = formatted;
+          if (roundKey === 'round1') applyScopeFromRound1Parse(scopeObj, formatted);
+
+          stepCard?.classList.add('step-completed');
+          updateAllStepBadges();
+          if (roundKey === 'round2') refreshClozePromptWithRound2();
+          else buildAllPrompts();
+          saveFormToLocalStorage(false);
+          showToast(`✅ บันทึกข้อสอบเข้า ${roundKey === 'round1' ? 'รอบที่ 1' : 'รอบที่ 2'} (${formatted.length} ข้อ)!`);
+        } catch (err) {
+          alert("รูปแบบ JSON ผิดพลาด: " + err.message);
+        }
+      };
+
+      if (typeof window.trySaveStandardJsonBox === 'function') {
+        const origTrySave33B = window.trySaveStandardJsonBox;
+        window.trySaveStandardJsonBox = function(type) {
+          if (type === 'round1' || type === 'round2') {
+            try {
+              const box = document.getElementById(type === 'round1' ? 'jsonRound1Box' : 'jsonRound2Box');
+              const stepCard = document.getElementById(type === 'round1' ? 'stepCard3' : 'stepCard5');
+              const raw = box ? box.value.trim() : "";
+              if (!raw) {
+                currentFormQuizSets[type] = [];
+                if (type === 'round1') window.currentFormBookScope = null;
+                stepCard?.classList.remove('step-completed');
+                updateAllStepBadges();
+                if (type === 'round2') buildAllPrompts();
+                return;
+              }
+              const { questionsArr, scopeObj } = parseStandardRoundJsonSafe(raw);
+              const formatted = formatParsedStandardQuestions(questionsArr);
+              currentFormQuizSets[type] = formatted;
+              if (type === 'round1') applyScopeFromRound1Parse(scopeObj, formatted);
+              stepCard?.classList.add('step-completed');
+              updateAllStepBadges();
+              if (type === 'round2') refreshClozePromptWithRound2();
+              else buildAllPrompts();
+              saveFormToLocalStorage(false);
+            } catch (_) {}
+            return;
+          }
+          return origTrySave33B.apply(this, arguments);
+        };
+      }
+
+      if (typeof window.clearPromptBox === 'function') {
+        const origClear33B = window.clearPromptBox;
+        window.clearPromptBox = function(type) {
+          if (type === 'round1') window.currentFormBookScope = null;
+          return origClear33B.apply(this, arguments);
+        };
+      }
+
+      if (typeof window.resetAllCurrentForm === 'function') {
+        const origReset33B = window.resetAllCurrentForm;
+        window.resetAllCurrentForm = function() {
+          const res = origReset33B.apply(this, arguments);
+          if (currentFormQuizSets && currentFormQuizSets.round1.length === 0) {
+            window.currentFormBookScope = null;
+            updateAllStepBadges();
+          }
+          return res;
+        };
+      }
+
+      if (typeof window.updateAllStepBadges === 'function') {
+        const origBadges33B = window.updateAllStepBadges;
+        window.updateAllStepBadges = function() {
+          const res = origBadges33B.apply(this, arguments);
+          const r1Len = (currentFormQuizSets && currentFormQuizSets.round1) ? currentFormQuizSets.round1.length : 0;
+          const scopeRange = window.currentFormBookScope?.page_range || "";
+          if (r1Len > 0 && scopeRange) {
+            const bR1 = document.getElementById('badgeRound1Saved');
+            const sR1 = document.getElementById('summaryR1Status');
+            if (bR1) bR1.innerText = `✅ บันทึกแล้ว (${r1Len} ข้อ • ขอบเขต: ${scopeRange})`;
+            if (sR1) sR1.innerText = `พร้อม (${r1Len} ข้อ • ${scopeRange})`;
+          }
+          return res;
+        };
+      }
+
+      // 4. เชื่อมการสร้าง/โหลดแท็บบทเรียน, LocalStorage และ Excel
+      if (typeof window.generateAndSaveAsNewModuleTab === 'function') {
+        const origGen33B = window.generateAndSaveAsNewModuleTab;
+        window.generateAndSaveAsNewModuleTab = function(startImmediately = false) {
+          const prevLen = lessonModules.length;
+          origGen33B.call(this, false);
+          if (lessonModules.length > prevLen) {
+            const newMod = lessonModules[lessonModules.length - 1];
+            const isBook = isStdBookModeEnabled();
+            const bName = getStdBookName();
+            let bScope = window.currentFormBookScope ? JSON.parse(JSON.stringify(window.currentFormBookScope)) : null;
+            if (isBook && !bScope) {
+              bScope = computeFallbackBookScopeFromQuestions(newMod.quizSets?.round1 || [], bName);
+            } else if (isBook && bScope && bName && !bScope.book_name) {
+              bScope.book_name = bName;
+            }
+            newMod.bookMode = isBook;
+            newMod.bookName = bName;
+            newMod.bookScope = bScope;
+            if (isBook) newMod.uploadedImages = [];
+            persistToLocalStorage();
+            renderModulePackUI();
+            if (startImmediately) {
+              launchExamFromModule(lessonModules.length - 1);
+            }
+          }
+        };
+      }
+
+      if (typeof window.loadModuleIntoDashboard === 'function') {
+        const origLoad33B = window.loadModuleIntoDashboard;
+        window.loadModuleIntoDashboard = function(idx, e) {
+          origLoad33B.apply(this, arguments);
+          const mod = lessonModules[idx];
+          if (mod && (!mod.moduleMode || mod.moduleMode === 'standard')) {
+            const toggleEl = document.getElementById('stdBookModeToggle');
+            const nameEl = document.getElementById('stdBookNameInput');
+            if (toggleEl) toggleEl.checked = Boolean(mod.bookMode);
+            if (nameEl) nameEl.value = mod.bookName || mod.bookScope?.book_name || "";
+            window.currentFormBookScope = mod.bookScope ? JSON.parse(JSON.stringify(mod.bookScope)) : null;
+
+            const r1Box = document.getElementById('promptRound1Box');
+            const r2Box = document.getElementById('promptRound2Box');
+            if (r1Box) { r1Box.dataset.userEdited = "false"; r1Box.value = ""; }
+            if (r2Box) { r2Box.dataset.userEdited = "false"; r2Box.value = ""; }
+
+            const jsonR1Box = document.getElementById('jsonRound1Box');
+            if (jsonR1Box && mod.bookScope && mod.quizSets?.round1?.length > 0) {
+              jsonR1Box.value = JSON.stringify({ book_scope: mod.bookScope, questions: mod.quizSets.round1 }, null, 2);
+            }
+            syncStdBookModeToggleUi();
+            buildAllPrompts();
+            updateAllStepBadges();
+          }
+        };
+      }
+
+      if (typeof window.saveFormToLocalStorage === 'function') {
+        const origSaveForm33B = window.saveFormToLocalStorage;
+        window.saveFormToLocalStorage = function(manual = true) {
+          const res = origSaveForm33B.call(this, manual);
+          try {
+            const raw = localStorage.getItem("AI_QUIZ_LOCAL_FORM_STATE");
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              parsed.stdBookMode = isStdBookModeEnabled();
+              parsed.stdBookName = getStdBookName();
+              parsed.stdBookScope = window.currentFormBookScope || null;
+              localStorage.setItem("AI_QUIZ_LOCAL_FORM_STATE", JSON.stringify(parsed));
+            }
+          } catch (_) {}
+          return res;
+        };
+      }
+
+      if (typeof window.restoreFormFromLocalStorage === 'function') {
+        const origRestore33B = window.restoreFormFromLocalStorage;
+        window.restoreFormFromLocalStorage = function(manual = true) {
+          const ok = origRestore33B.call(this, manual);
+          try {
+            const raw = localStorage.getItem("AI_QUIZ_LOCAL_FORM_STATE");
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed.stdBookMode !== undefined && document.getElementById('stdBookModeToggle')) {
+                document.getElementById('stdBookModeToggle').checked = Boolean(parsed.stdBookMode);
+              }
+              if (parsed.stdBookName !== undefined && document.getElementById('stdBookNameInput')) {
+                document.getElementById('stdBookNameInput').value = parsed.stdBookName || "";
+              }
+              if (parsed.stdBookScope !== undefined) {
+                window.currentFormBookScope = parsed.stdBookScope || null;
+              }
+            }
+          } catch (_) {}
+          syncStdBookModeToggleUi();
+          if (typeof buildAllPrompts === 'function') buildAllPrompts();
+          if (typeof updateAllStepBadges === 'function') updateAllStepBadges();
+          return ok;
+        };
+      }
+
+      if (typeof window.saveJsonStringToSheet === 'function') {
+        const origSaveSheet33B = window.saveJsonStringToSheet;
+        window.saveJsonStringToSheet = function(sheet, jsonStr) {
+          let finalJson = jsonStr;
+          if (sheet && sheet.name === '__APP_STATE__' && typeof jsonStr === 'string' && window.__currentExportingModuleForExcel) {
+            try {
+              const parsed = JSON.parse(jsonStr);
+              const expMod = window.__currentExportingModuleForExcel;
+              parsed.bookMode = Boolean(expMod.bookMode);
+              parsed.bookName = expMod.bookName || "";
+              parsed.bookScope = expMod.bookScope || null;
+              finalJson = JSON.stringify(parsed);
+            } catch (_) {}
+          } else if (sheet && sheet.name === '__CONFIG_DATA__' && typeof jsonStr === 'string') {
+            try {
+              const parsed = JSON.parse(jsonStr);
+              parsed.stdBookMode = isStdBookModeEnabled();
+              parsed.stdBookName = getStdBookName();
+              finalJson = JSON.stringify(parsed);
+            } catch (_) {}
+          }
+          return origSaveSheet33B.call(this, sheet, finalJson);
+        };
+      }
+
+      if (typeof window.loadJsonStringFromSheet === 'function') {
+        const origLoadSheet33B = window.loadJsonStringFromSheet;
+        window.loadJsonStringFromSheet = function(sheet) {
+          const raw = origLoadSheet33B.apply(this, arguments);
+          if (sheet && sheet.name === '__APP_STATE__' && raw) {
+            try {
+              const parsed = JSON.parse(raw);
+              if (parsed && (parsed.bookMode || parsed.bookName || parsed.bookScope)) {
+                window.__pendingImportedBookMeta = window.__pendingImportedBookMeta || [];
+                window.__pendingImportedBookMeta.push({
+                  topic: parsed.topic || "",
+                  r1Len: Array.isArray(parsed.round1) ? parsed.round1.length : 0,
+                  bookMode: Boolean(parsed.bookMode),
+                  bookName: parsed.bookName || "",
+                  bookScope: parsed.bookScope || null
+                });
+              }
+            } catch (_) {}
+          } else if (sheet && sheet.name === '__CONFIG_DATA__' && raw) {
+            try {
+              const parsed = JSON.parse(raw);
+              if (parsed.stdBookMode !== undefined && document.getElementById('stdBookModeToggle')) {
+                document.getElementById('stdBookModeToggle').checked = Boolean(parsed.stdBookMode);
+              }
+              if (parsed.stdBookName !== undefined && document.getElementById('stdBookNameInput')) {
+                document.getElementById('stdBookNameInput').value = parsed.stdBookName || "";
+              }
+              syncStdBookModeToggleUi();
+              const r1Box = document.getElementById('promptRound1Box');
+              if (r1Box) { r1Box.dataset.userEdited = "false"; r1Box.value = ""; }
+            } catch (_) {}
+          }
+          return raw;
+        };
+      }
+
+      if (typeof window.exportSingleModuleToExcel === 'function') {
+        const origExportSingle33B = window.exportSingleModuleToExcel;
+        window.exportSingleModuleToExcel = async function(idx, e) {
+          window.__currentExportingModuleForExcel = lessonModules[idx] || null;
+          try {
+            return await origExportSingle33B.apply(this, arguments);
+          } finally {
+            window.__currentExportingModuleForExcel = null;
+          }
+        };
+      }
+
+      if (typeof window.handleMultiExcelImport === 'function') {
+        const origImportMulti33B = window.handleMultiExcelImport;
+        window.handleMultiExcelImport = async function(e) {
+          window.__pendingImportedBookMeta = [];
+          const prevLen = Array.isArray(lessonModules) ? lessonModules.length : 0;
+          const res = await origImportMulti33B.apply(this, arguments);
+          const pending = window.__pendingImportedBookMeta || [];
+          if (pending.length > 0 && Array.isArray(lessonModules) && lessonModules.length > prevLen) {
+            for (let i = prevLen; i < lessonModules.length; i++) {
+              const mod = lessonModules[i];
+              const matchIdx = pending.findIndex(meta =>
+                (!meta.topic || mod.title === meta.topic) &&
+                (mod.quizSets?.round1?.length || 0) === meta.r1Len
+              );
+              if (matchIdx !== -1) {
+                const meta = pending.splice(matchIdx, 1)[0];
+                mod.bookMode = meta.bookMode;
+                mod.bookName = meta.bookName;
+                mod.bookScope = meta.bookScope;
+              }
+            }
+            if (typeof persistToLocalStorage === 'function') persistToLocalStorage();
+            if (typeof renderModulePackUI === 'function') renderModulePackUI();
+          }
+          window.__pendingImportedBookMeta = [];
+          return res;
+        };
+      }
+
+      // 5. Runtime โหมด 1: โชว์ชื่อหนังสือและขอบเขตหน้าแทนรูปภาพ + แสดงเลขหน้าตัวใหญ่ในแบบฝึกหัด
+      if (typeof window.startQuizWithReaderCheck === 'function') {
+        const origReaderCheck33B = window.startQuizWithReaderCheck;
+        window.startQuizWithReaderCheck = function(roundKey) {
+          if (roundKey === 'round1' && isBookModeModule(activeExamModule)) {
+            currentRoundMode = roundKey;
+            openDocumentReaderAt(0);
+            return;
+          }
+          return origReaderCheck33B.apply(this, arguments);
+        };
+      }
+
+      if (typeof window.openDocumentReaderAt === 'function') {
+        const origDocAt33B = window.openDocumentReaderAt;
+        window.openDocumentReaderAt = function(index) {
+          const docImg = document.getElementById('docViewerImage');
+          const bookPanel = document.getElementById('docViewerBookPanel');
+          const navBtns = document.getElementById('docViewerNavButtons');
+
+          if (isBookModeModule(activeExamModule)) {
+            const info = getModuleBookScopeDisplay(activeExamModule);
+            docViewerMode = 'initial';
+            docImg?.classList.add('hidden');
+            navBtns?.classList.add('hidden');
+            if (bookPanel) {
+              bookPanel.classList.remove('hidden');
+              document.getElementById('docViewerBookName').innerText = info.bookName;
+              document.getElementById('docViewerBookScope').innerText = info.pageRange;
+              const noteEl = document.getElementById('docViewerBookNote');
+              if (noteEl) {
+                if (info.readingNote) {
+                  noteEl.innerHTML = `<span class="font-black">📌 แนวทางการอ่าน:</span> ${typeof renderMathHtml === 'function' ? renderMathHtml(info.readingNote) : info.readingNote}`;
+                  noteEl.classList.remove('hidden');
+                } else {
+                  noteEl.classList.add('hidden');
+                }
+              }
+            }
+            const limitMinutes = parseFloat(activeExamModule.readingTimeLimit) || 2;
+            readingCountdownSeconds = Math.round(limitMinutes * 60);
+            readingCountdownMax = readingCountdownSeconds;
+            document.getElementById('readingTimerContainer')?.classList.remove('hidden');
+            document.getElementById('readingTimerBarWrapper')?.classList.remove('hidden');
+            document.getElementById('docViewerHeaderTitle').innerText = "📚 เปิดหนังสืออ่านและศึกษาเนื้อหา (มีเวลาจำกัด)";
+            document.getElementById('docViewerSubTitle').innerText = `อ่านหนังสือ "${info.bookName}" (${info.pageRange}) ให้จบภายใน ${limitMinutes} นาที`;
+            document.getElementById('docViewerPageIndicator').innerText = info.pageRange;
+            document.getElementById('docViewerMainActionButton').innerHTML = "<span>✅ อ่านจบแล้ว พร้อมทำแบบฝึกหัดทันที ➔</span>";
+            if (typeof startReadingCountdown === 'function') startReadingCountdown();
+            document.getElementById('documentReaderModal')?.classList.remove('hidden');
+            return;
+          }
+
+          docImg?.classList.remove('hidden');
+          navBtns?.classList.remove('hidden');
+          bookPanel?.classList.add('hidden');
+          return origDocAt33B.apply(this, arguments);
+        };
+      }
+
+      if (typeof window.openDocumentReaderBeforeRound2 === 'function') {
+        const origDocR233B = window.openDocumentReaderBeforeRound2;
+        window.openDocumentReaderBeforeRound2 = function() {
+          const docImg = document.getElementById('docViewerImage');
+          const bookPanel = document.getElementById('docViewerBookPanel');
+          const navBtns = document.getElementById('docViewerNavButtons');
+
+          if (isBookModeModule(activeExamModule)) {
+            const info = getModuleBookScopeDisplay(activeExamModule);
+            docViewerMode = 'beforeRound2';
+            docImg?.classList.add('hidden');
+            navBtns?.classList.add('hidden');
+            if (bookPanel) {
+              bookPanel.classList.remove('hidden');
+              document.getElementById('docViewerBookName').innerText = info.bookName;
+              document.getElementById('docViewerBookScope').innerText = info.pageRange;
+              const noteEl = document.getElementById('docViewerBookNote');
+              if (noteEl) {
+                if (info.readingNote) {
+                  noteEl.innerHTML = `<span class="font-black">📌 แนวทางการทบทวน:</span> ${typeof renderMathHtml === 'function' ? renderMathHtml(info.readingNote) : info.readingNote}`;
+                  noteEl.classList.remove('hidden');
+                } else {
+                  noteEl.classList.add('hidden');
+                }
+              }
+            }
+            if (typeof stopReadingCountdown === 'function') stopReadingCountdown();
+            document.getElementById('readingTimerContainer')?.classList.add('hidden');
+            document.getElementById('readingTimerBarWrapper')?.classList.add('hidden');
+            document.getElementById('docViewerHeaderTitle').innerText = "📚 ทบทวนจากหนังสือครั้งสุดท้ายก่อนเข้าสอบปลายภาค";
+            document.getElementById('docViewerSubTitle').innerText = "รอบนี้ไม่จำกัดเวลาอ่าน สามารถทบทวนในหนังสือจนมั่นใจแล้วกดเข้าห้องสอบได้เลย";
+            document.getElementById('docViewerPageIndicator').innerText = info.pageRange;
+            document.getElementById('docViewerMainActionButton').innerHTML = "<span>🚀 พร้อมทำข้อสอบปลายภาคแล้ว (กดเพื่อเริ่ม) ➔</span>";
+            document.getElementById('documentReaderModal')?.classList.remove('hidden');
+            return;
+          }
+
+          docImg?.classList.remove('hidden');
+          navBtns?.classList.remove('hidden');
+          bookPanel?.classList.add('hidden');
+          return origDocR233B.apply(this, arguments);
+        };
+      }
+
+      if (typeof window.openPopupContentDocViewer === 'function') {
+        const origQuick33B = window.openPopupContentDocViewer;
+        window.openPopupContentDocViewer = function() {
+          const quickImg = document.getElementById('quickDocImage');
+          const bookPanel = document.getElementById('quickDocBookPanel');
+          const navBtns = document.getElementById('quickDocNavButtons');
+          const headerTitle = document.getElementById('quickDocModalHeaderTitle');
+
+          if (isBookModeModule(activeExamModule)) {
+            if (isQuizActive && currentRoundMode === 'round2' && activeQueue.length > 0 && !currentQuestionState.answered) {
+              const currentQ = activeQueue[0];
+              if (!currentQ.penalizedByDocView) {
+                const confirmView = confirm(
+                  "⚠️ คำเตือนการสอบปลายภาค (รอบที่ 2):\n" +
+                  "การเปิดดูข้อมูลหน้าหนังสือในรอบนี้ จะถือว่าข้อนี้ 'ตอบผิดทันที'\n" +
+                  "(แม้จะตอบถูกหลังจากเปิดดู ก็ยังจะถือว่าข้อนี้ตอบผิด และจะถูกวนกลับมาให้ทำใหม่เสมือนข้อนั้นตอบผิด)\n\n" +
+                  "คุณยังยืนยันที่จะดูหรือไม่?"
+                );
+                if (!confirmView) return;
+                currentQ.penalizedByDocView = true;
+              }
+            }
+            const info = getModuleBookScopeDisplay(activeExamModule);
+            quickImg?.classList.add('hidden');
+            navBtns?.classList.add('hidden');
+            if (headerTitle) headerTitle.innerText = "📚 ข้อมูลหนังสือและเลขหน้าประกอบการเรียน";
+            if (bookPanel) {
+              bookPanel.classList.remove('hidden');
+              document.getElementById('quickDocBookName').innerText = info.bookName;
+              document.getElementById('quickDocBookScope').innerText = info.pageRange;
+
+              const qPagesWrap = document.getElementById('quickDocCurrentQuestionPages');
+              const qPagesVal = document.getElementById('quickDocCurrentQuestionPagesValue');
+              const curQ = (Array.isArray(activeQueue) && activeQueue.length > 0) ? activeQueue[0] : null;
+              const curPages = normalizeBookPagesArray(curQ?.book_pages || curQ?.book_page || curQ?.pages);
+              if (qPagesWrap && qPagesVal) {
+                if (curPages.length > 0) {
+                  qPagesVal.innerText = `หน้า ${curPages.join(', ')}${curPages.length > 1 ? ` (ใช้ ${curPages.length} หน้า)` : ''}`;
+                  qPagesWrap.classList.remove('hidden');
+                } else {
+                  qPagesWrap.classList.add('hidden');
+                }
+              }
+            }
+            document.getElementById('quickDocPageIndicator').innerText = info.pageRange;
+            document.getElementById('quickContentDocModal')?.classList.remove('hidden');
+            return;
+          }
+
+          quickImg?.classList.remove('hidden');
+          navBtns?.classList.remove('hidden');
+          bookPanel?.classList.add('hidden');
+          if (headerTitle) headerTitle.innerText = "เอกสารรูปภาพเนื้อหาประกอบการเรียน";
+          return origQuick33B.apply(this, arguments);
+        };
+      }
+
+      if (typeof window.renderCurrentQuestion === 'function') {
+        const origRenderQ33B = window.renderCurrentQuestion;
+        window.renderCurrentQuestion = function() {
+          const res = origRenderQ33B.apply(this, arguments);
+          const bookWrapper = document.getElementById('examBookPageWrapper');
+          const bookNameLbl = document.getElementById('examBookNameLabel');
+          const pageCountBadge = document.getElementById('examBookPageCountBadge');
+          const pageValEl = document.getElementById('examBookPageValue');
+          const quickBtn = document.getElementById('btnExamDocQuickView');
+
+          const isBookMod = isBookModeModule(activeExamModule);
+          if (quickBtn) {
+            quickBtn.innerHTML = isBookMod
+              ? `<span>📚 ดูหน้า</span><span class="text-[9px] opacity-90">หนังสือ</span>`
+              : `<span>📖 ดูรูป</span><span class="text-[9px] opacity-90">เนื้อหา</span>`;
+          }
+
+          if (!bookWrapper || !Array.isArray(activeQueue) || activeQueue.length === 0) return res;
+          const q = activeQueue[0];
+          const pages = normalizeBookPagesArray(q.book_pages || q.book_page || q.pages);
+          const shouldShowBookBox = pages.length > 0 || (isBookMod && currentRoundMode === 'round1');
+
+          if (shouldShowBookBox) {
+            const info = getModuleBookScopeDisplay(activeExamModule);
+            if (bookNameLbl) bookNameLbl.innerText = `📚 หนังสือ: ${info.bookName}`;
+            if (pages.length > 0) {
+              if (pageValEl) pageValEl.innerText = `📖 เปิดอ่านหน้า ${pages.join(', ')}`;
+              if (pageCountBadge) {
+                pageCountBadge.innerText = `ข้อนี้ใช้ ${pages.length} หน้า`;
+                pageCountBadge.classList.remove('hidden');
+              }
+            } else {
+              if (pageValEl) pageValEl.innerText = `📖 ${info.pageRange}`;
+              pageCountBadge?.classList.add('hidden');
+            }
+            bookWrapper.classList.remove('hidden');
+          } else {
+            bookWrapper.classList.add('hidden');
+          }
+          return res;
+        };
+      }
+
+      if (typeof window.openFloatingQuestionPopup === 'function') {
+        const origFloat33B = window.openFloatingQuestionPopup;
+        window.openFloatingQuestionPopup = function() {
+          const res = origFloat33B.apply(this, arguments);
+          const stdVisible = document.getElementById('examPortalPage') && !document.getElementById('examPortalPage').classList.contains('hidden');
+          if (stdVisible && isBookModeModule(activeExamModule) && Array.isArray(activeQueue) && activeQueue.length > 0) {
+            const q = activeQueue[0];
+            const pages = normalizeBookPagesArray(q.book_pages || q.book_page || q.pages);
+            const info = getModuleBookScopeDisplay(activeExamModule);
+            const body = document.getElementById('floatingPopupBody');
+            if (body) {
+              const badgeDiv = document.createElement('div');
+              badgeDiv.className = "p-3.5 rounded-2xl bg-[#fdf8f0] border-2 border-[#dda15e] space-y-1";
+              badgeDiv.innerHTML = `
+                <div class="text-xs font-black text-[#783902]">📚 หนังสือ: ${info.bookName}</div>
+                <div class="text-xl sm:text-2xl font-black text-[#874404]">📖 ${pages.length > 0 ? `หน้า ${pages.join(', ')} (ใช้ ${pages.length} หน้า)` : info.pageRange}</div>
+              `;
+              body.prepend(badgeDiv);
+            }
+          }
+          return res;
+        };
+      }
+
+      const boot33B = () => {
+        try {
+          const raw = localStorage.getItem("AI_QUIZ_LOCAL_FORM_STATE");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed.stdBookMode !== undefined && document.getElementById('stdBookModeToggle')) {
+              document.getElementById('stdBookModeToggle').checked = Boolean(parsed.stdBookMode);
+            }
+            if (parsed.stdBookName !== undefined && document.getElementById('stdBookNameInput')) {
+              document.getElementById('stdBookNameInput').value = parsed.stdBookName || "";
+            }
+            if (parsed.stdBookScope !== undefined) {
+              window.currentFormBookScope = parsed.stdBookScope || null;
+            }
+          }
+        } catch (_) {}
+        syncStdBookModeToggleUi();
+        if (typeof buildAllPrompts === 'function') buildAllPrompts();
+        if (typeof updateAllStepBadges === 'function') updateAllStepBadges();
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot33B);
+      } else {
+        boot33B();
+      }
+    })();
+<!-- [/BLOCK:33B_JS_INSPECTOR_EDIT_VIDEO_AND_BOOK_MODE] -->
+
 <!-- [BLOCK:34_JS_DEV_CONSOLE_SAVE_TEST_INJECT] -->
     // =========================================================================
     // DEV CONSOLE BAR: Save / Load Snapshot, Stage Injection & Single-Button Self-Test
@@ -15441,6 +16531,9 @@ SEARCH:
           id: m.id,
           title: m.title,
           moduleMode: m.moduleMode || "standard",
+          bookMode: Boolean(m.bookMode),
+          bookName: m.bookName || "",
+          bookScope: m.bookScope || null,
           examPaperData: m.examPaperData || null,
           readingExerciseData: m.readingExerciseData || null,
           copyExamData: m.copyExamData || null,
@@ -15538,6 +16631,9 @@ SEARCH:
             _serverLessonId: serverLessonId || undefined,
             title: parsedState.topic || fallbackFileName.replace(/\.xlsx$/i, ''),
             moduleMode: parsedState.moduleMode || "standard",
+            bookMode: Boolean(parsedState.bookMode),
+            bookName: parsedState.bookName || "",
+            bookScope: parsedState.bookScope || null,
             examPaperData: parsedState.examPaperData || null,
             readingExerciseData: parsedState.readingExerciseData || null,
             copyExamData: parsedState.copyExamData || null,
