@@ -5,7 +5,7 @@
 - 02_CUSTOM_STYLES                     : CSS Animation (flash-correct/wrong, floating emoji, seg-box, 3-col table, landscape)
 - 03_EMOJI_FLOATING_UI                 : แถบอิโมจิ และแถบส่งเสียงอ่าน TTS (1.5x)
 - 04_DASHBOARD_HEADER_AND_PACK         : แถบหัวเว็บ, ปุ่ม Live Monitor/Import/Export และคลังแท็บบทเรียน + ปุ่มสลับ 4 โหมด
-- 05_STANDARD_MODE_SETTINGS            : [โหมด 1] ตั้งค่าหัวข้อ, จำนวนข้อรอบ 1-2, นโยบายรูปภาพ, เวลาอ่าน
+- 05_STANDARD_MODE_SETTINGS            : [โหมด 1] ตั้งค่าหัวข้อ, จำนวนข้อรอบ 1-2, นโยบายรูปภาพ, เวลาอ่าน + สวิตช์ อัปรูป/ไม่อัปรูปให้เปิดหนังสือแทน (ชื่อหนังสือ/ขอบเขตหน้า)
 - 06_STANDARD_STEPS_1_TO_5             : [โหมด 1] ขั้นตอน 1-5 (ล้างฟอร์ม, เรื่องอ่านเล่น 2 เรื่อง, Prompt+JSON รอบ 1 & รอบ 2)
 - 07_STANDARD_STEPS_6_TO_10            : [โหมด 1] ขั้นตอน 6-10 (Cloze สูตร, อัปโหลดรูป, Inspector, เจนแท็บบทเรียน)
 - 08_EXAM_PAPER_MODE_PIPELINE          : [โหมด 2: เจนจากข้อสอบ] ตั้งค่า 2 มิติ + ตัวอย่างตัวเลขง่ายๆ + โจทย์เสมือนในรูป + ครอปรูป + Inspector
@@ -20,8 +20,8 @@
 - 12_FLOATING_PRACTICE_BAR_AND_POPUP   : แถบปุ่มลอย "โจทย์" และสลับโหมด "แนวนอน"
 - 13_PAGE_CLOZE_PRACTICE               : [โหมด 1] หน้าท่องจำสูตร Cloze Mastery Cards
 - 14_SECTION_RESULT_SUMMARY            : หน้าสรุปผลคะแนน, สถิติเวลา/ทิ้งจอ, ดาวน์โหลดข้อที่ต้องทวน, แคปภาพ PNG
-- 15_MODAL_DOCUMENT_READER             : หน้าต่างอ่านเอกสาร (จำกัดเวลารอบแรก / ไม่จำกัดเวลาก่อนปลายภาค)
-- 16_MODAL_QUICK_CONTENT_VIEWER        : ป๊อปอัปเปิดดูรูปเนื้อหาด่วนระหว่างทำข้อสอบ
+- 15_MODAL_DOCUMENT_READER             : หน้าต่างอ่านเอกสาร (จำกัดเวลารอบแรก / ไม่จำกัดเวลาก่อนปลายภาค) + แผงโหมดหนังสือ (ชื่อหนังสือ/ขอบเขตหน้าตัวใหญ่)
+- 16_MODAL_QUICK_CONTENT_VIEWER        : ป๊อปอัปเปิดดูรูปเนื้อหาด่วนระหว่างทำข้อสอบ + แผงโหมดหนังสือ
 - 17_MODAL_QUESTION_INSPECTOR          : หน้าต่างตรวจสอบข้อสอบทุกรายการ (รองรับทั้งโหมด 1, 2, 3, 4)
 - 18_MODAL_LIVE_MONITOR                : หน้าต่าง Live Monitor แสดงผลเรียลไทม์ + รายงานค้างโหลด + Dev Console Bar (Save/Test/Inject)
 - 18B_MODAL_SERVER_LESSONS             : หน้าต่างจัดการคลังบทเรียน Excel บนเซิร์ฟเวอร์ (สำหรับครูผู้สร้าง)
@@ -44,6 +44,7 @@
 - 33_JS_READING_EXERCISE_STUDIO_AND_RUNTIME : [โหมด 3] RE_PROMPT_TEMPLATES, Form & Runtime วิชาอ่าน
 - 34_JS_DEV_CONSOLE_SAVE_TEST_INJECT   : ระบบ Console Bar (Save/Load Snapshot, Stage Injection ข้ามด่าน, ปุ่ม Self-Test ปุ่มเดียวในตัว)
 - 35_JS_LEARNER_PORTAL_AND_SERVER_LESSONS : ระบบหน้าผู้เรียน, อัปโหลด/โหลด Excel จากเซิร์ฟเวอร์ (Firebase + Local Fallback), Hook สลับหน้าพอร์ทัล
+- 37_JS_STD_BOOK_MODE                  : [โหมด 1] โหมด "ไม่อัปรูป ให้เปิดหนังสือแทน": wrap buildAllPrompts (ข้อความขอบเขต/เลขหน้า), ดึง scope_start/scope_end จาก JSON, ตัวอ่าน/ดูรูปด่วนแบบหนังสือ, แถบขอบเขตบนทุกข้อรอบ 1, บันทึก/กู้คืน, ติดฟิลด์หนังสือให้โมดูล
 - 36_JS_COPY_EXAM_STUDIO_AND_RUNTIME   : [โหมด 4] CE_PROMPT_TEMPLATES, Batch/Continuation Prompt อัตโนมัติ, Runtime + ลิงก์เฉลยหลังตอบ, Excel/Monitor/Inspector Hooks + ปิดแท็ก HTML
 [/TOC] -->
 
@@ -652,6 +653,38 @@
               <span class="text-xs font-black text-[#344622]">☑️ เลือกโหมดย่อยที่จะสร้างและใช้งานในบทนี้ (ค่าเริ่มต้น: เอาหมด):</span>
               <span class="text-[11px] text-[#716556]">โหมดไหนไม่เอาให้ติ๊กออก ระบบจะดึง Prompt ของโหมดนั้นออกไปทันที</span>
             </div>
+
+            <!-- สวิตช์ อัปรูป (ซ้าย) / ไม่อัปรูป ให้เปิดหนังสือแทน (ขวา) -->
+            <div class="flex flex-wrap items-center gap-3 p-2.5 rounded-xl bg-white border border-[#ded5c5]">
+              <span id="stdBookLabelLeft" class="text-xs font-black text-[#344622]">🖼️ อัปรูป</span>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0" title="เลื่อนซ้าย = อัปรูป (แบบเดิม) / เลื่อนขวา = ไม่อัปรูป ให้เปิดหนังสือแทน">
+                <input type="checkbox" id="stdBookModeSwitch" class="sr-only peer" onchange="onStdBookModeChanged()">
+                <div class="relative w-12 h-6 bg-[#a3b18a] rounded-full peer-checked:bg-[#bc6c25] transition shadow-inner after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-6"></div>
+              </label>
+              <span id="stdBookLabelRight" class="text-xs font-black text-[#9a8c7b]">📖 ไม่อัปรูป ให้เปิดหนังสือแทน</span>
+              <span class="text-[10px] text-[#716556] leading-snug">ซ้าย = แบบเดิมที่มีรูปให้ดู / ขวา = ระบุเลขหน้าและชื่อหนังสือแทนรูป (กระทบแบบฝึกหัดรอบ 1, หน้าอ่านตอนแรก และหน้าอ่านก่อนสอบปลายภาค)</span>
+            </div>
+            <div id="stdBookFields" class="hidden grid grid-cols-1 md:grid-cols-4 gap-2 p-2.5 rounded-xl bg-[#fbf9f4] border border-[#d6cbb8]">
+              <div class="space-y-1 md:col-span-2">
+                <label class="text-[11px] font-bold text-[#5c5042]">📚 ชื่อหนังสือที่ให้ผู้เรียนเปิดอ่าน:</label>
+                <input type="text" id="stdBookTitleInput" oninput="onStdBookFieldsChanged(true)" placeholder="เช่น หนังสือเรียนวิทยาศาสตร์ ม.3 เล่ม 2"
+                       class="w-full border border-[#ded5c5] rounded-xl px-3 py-1.5 text-xs bg-white font-medium text-[#383127] focus:outline-none focus:ring-2 focus:ring-[#a3b18a]">
+              </div>
+              <div class="space-y-1">
+                <label class="text-[11px] font-bold text-[#5c5042]">หน้าเริ่มต้นของขอบเขต:</label>
+                <input type="text" id="stdBookScopeStartInput" oninput="onStdBookFieldsChanged(false)" placeholder="เติมอัตโนมัติจาก JSON"
+                       class="w-full border border-[#ded5c5] rounded-xl px-3 py-1.5 text-xs bg-white font-black text-center text-[#7a4c26] focus:outline-none focus:ring-2 focus:ring-[#a3b18a]">
+              </div>
+              <div class="space-y-1">
+                <label class="text-[11px] font-bold text-[#5c5042]">หน้าสุดท้ายของขอบเขต:</label>
+                <input type="text" id="stdBookScopeEndInput" oninput="onStdBookFieldsChanged(false)" placeholder="เติมอัตโนมัติจาก JSON"
+                       class="w-full border border-[#ded5c5] rounded-xl px-3 py-1.5 text-xs bg-white font-black text-center text-[#7a4c26] focus:outline-none focus:ring-2 focus:ring-[#a3b18a]">
+              </div>
+              <div class="md:col-span-4 text-[10px] text-[#716556] leading-snug">
+                โหมดนี้ไม่ต้องอัปรูปในแอป แนบรูป/PDF ให้ AI อ่านตามปกติ Prompt รอบที่ 1 จะสั่งให้ AI วิเคราะห์ขอบเขตหน้า (ยึดเลขหน้าที่พิมพ์ในหนังสือ) และใส่เลขหน้าในโจทย์ทุกข้อ ค่าขอบเขตจะถูกเติมให้เองเมื่อวาง JSON รอบ 1 และแก้ไขเองได้ถ้า AI ระบุผิด
+              </div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
               <label class="flex items-start gap-2 p-2.5 rounded-xl bg-white border border-[#ded5c5] hover:border-[#bc6c25] cursor-pointer shadow-2xs">
                 <input type="checkbox" id="stdEnableStory" checked onchange="applyStandardModeToggles(); saveFormToLocalStorage(false);" class="mt-0.5 w-4 h-4 accent-[#606c38] shrink-0">
@@ -2735,10 +2768,18 @@
 
     <div class="flex-1 bg-[#ede8dc] flex items-center justify-center overflow-auto p-2 select-none relative">
       <img id="docViewerImage" class="max-h-[75vh] w-auto max-w-full object-contain shadow-sm rounded-lg">
+
+      <!-- แผงโหมดหนังสือ (ไม่อัปรูป): แสดงชื่อหนังสือและขอบเขตหน้าเป็นตัวอักษรใหญ่ -->
+      <div id="docViewerBookPanel" class="hidden w-full max-w-3xl text-center space-y-4 sm:space-y-6 p-4 sm:p-8 bg-white/80 rounded-3xl border-2 border-[#d6cbb8] shadow-sm">
+        <div id="docBookLabel" class="text-sm sm:text-lg font-black text-[#7a4c26]">📚 ให้อ่านหนังสือ</div>
+        <div id="docBookTitle" class="text-3xl sm:text-5xl font-black text-[#383127] leading-tight break-words">(ยังไม่ได้ระบุชื่อหนังสือ)</div>
+        <div id="docBookScope" class="text-2xl sm:text-4xl font-black text-[#a4422e] leading-snug break-words">ไม่ระบุขอบเขตหน้า</div>
+        <div class="text-xs sm:text-sm text-[#716556]">เปิดหนังสือเล่มจริงและอ่านตามขอบเขตหน้าด้านบน</div>
+      </div>
     </div>
 
     <div class="bg-[#fbf9f5] rounded-b-2xl p-3 border-t border-[#ded5c5] flex flex-wrap items-center justify-between gap-2 shadow-xs">
-      <div class="flex items-center gap-1.5">
+      <div id="docViewerNavButtons" class="flex items-center gap-1.5">
         <button type="button" onclick="navigateDocPage(-1)" class="bg-[#ede7db] hover:bg-[#ded6c4] text-[#42392e] font-bold px-3 py-1.5 rounded-lg text-xs">⬅️ หน้าก่อน</button>
         <button type="button" onclick="navigateDocPage(1)" class="bg-[#ede7db] hover:bg-[#ded6c4] text-[#42392e] font-bold px-3 py-1.5 rounded-lg text-xs">หน้าถัดไป ➡️</button>
       </div>
@@ -2747,6 +2788,7 @@
         <span>🚀 พร้อมทำข้อสอบแล้ว ➔</span>
       </button>
     </div>
+
   </div>
 <!-- [/BLOCK:15_MODAL_DOCUMENT_READER] -->
 
@@ -2756,7 +2798,7 @@
     <div class="bg-[#fbf9f5] rounded-t-2xl p-3 border-b border-[#ded5c5] flex items-center justify-between shadow-xs">
       <div class="flex items-center gap-2">
         <span class="text-xl">🖼️</span>
-        <h3 class="font-black text-sm sm:text-base text-[#383127]">เอกสารรูปภาพเนื้อหาประกอบการเรียน</h3>
+        <h3 id="quickDocHeaderTitle" class="font-black text-sm sm:text-base text-[#383127]">เอกสารรูปภาพเนื้อหาประกอบการเรียน</h3>
       </div>
       <div class="flex items-center gap-2">
         <span id="quickDocPageIndicator" class="text-xs font-bold bg-[#e6ede1] text-[#2c4731] px-2.5 py-1 rounded-lg">หน้า 1 / 1</span>
@@ -2766,17 +2808,26 @@
 
     <div class="flex-1 bg-[#ede8dc] flex items-center justify-center overflow-auto p-2">
       <img id="quickDocImage" class="max-h-[75vh] w-auto max-w-full object-contain rounded-lg shadow-sm">
+
+      <!-- แผงโหมดหนังสือ (ไม่อัปรูป) -->
+      <div id="quickDocBookPanel" class="hidden w-full max-w-3xl text-center space-y-4 sm:space-y-6 p-4 sm:p-8 bg-white/80 rounded-3xl border-2 border-[#d6cbb8] shadow-sm">
+        <div class="text-sm sm:text-lg font-black text-[#7a4c26]">📚 ให้อ่านหนังสือ</div>
+        <div id="quickBookTitle" class="text-3xl sm:text-5xl font-black text-[#383127] leading-tight break-words">(ยังไม่ได้ระบุชื่อหนังสือ)</div>
+        <div id="quickBookScope" class="text-2xl sm:text-4xl font-black text-[#a4422e] leading-snug break-words">ไม่ระบุขอบเขตหน้า</div>
+        <div class="text-xs sm:text-sm text-[#716556]">เปิดหนังสือเล่มจริงและอ่านตามขอบเขตหน้าด้านบน</div>
+      </div>
     </div>
 
     <div class="bg-[#fbf9f5] rounded-b-2xl p-3 border-t border-[#ded5c5] flex justify-between items-center">
-      <div class="flex gap-2">
+      <div id="quickDocNavButtons" class="flex gap-2">
         <button type="button" onclick="navigateQuickDoc(-1)" class="bg-[#ede7db] hover:bg-[#ded6c4] text-[#42392e] font-bold px-3 py-1.5 rounded-lg text-xs">⬅️ หน้าก่อน</button>
         <button type="button" onclick="navigateQuickDoc(1)" class="bg-[#ede7db] hover:bg-[#ded6c4] text-[#42392e] font-bold px-3 py-1.5 rounded-lg text-xs">หน้าถัดไป ➡️</button>
       </div>
-      <button type="button" onclick="closePopupContentDocViewer()" class="bg-[#606c38] text-[#fefae0] font-bold px-5 py-1.5 rounded-xl text-xs">
+      <button type="button" id="quickDocCloseBtn" onclick="closePopupContentDocViewer()" class="bg-[#606c38] text-[#fefae0] font-bold px-5 py-1.5 rounded-xl text-xs">
         ปิดหน้าต่าง
       </button>
     </div>
+
   </div>
 <!-- [/BLOCK:16_MODAL_QUICK_CONTENT_VIEWER] -->
 
@@ -16095,6 +16146,496 @@ SEARCH:
       }
     })();
 <!-- [/BLOCK:35_JS_LEARNER_PORTAL_AND_SERVER_LESSONS] -->
+
+<!-- [BLOCK:37_JS_STD_BOOK_MODE] -->
+    // =========================================================================
+    // [โหมด 1] โหมด "ไม่อัปรูป ให้เปิดหนังสือแทน"
+    // ทำงานแบบ wrap ฟังก์ชันเดิม (ไม่แก้บล็อก 19/20/23/24/25/27/33)
+    // =========================================================================
+    window.currentFormBookScope = { start: null, end: null };
+    const STD_BOOK_STORAGE_KEY = "AI_QUIZ_STD_BOOK_MODE";
+    let stdBookReaderActive = false;
+
+    function isStdBookModule(mod) {
+      return !!(mod && mod.bookMode && !mod.moduleMode);
+    }
+
+    function getStdBookMeta() {
+      const sw = document.getElementById('stdBookModeSwitch');
+      const g = (id) => ((document.getElementById(id) || {}).value || '').toString().trim();
+      return {
+        bookMode: !!(sw && sw.checked),
+        bookTitle: g('stdBookTitleInput'),
+        bookScopeStart: g('stdBookScopeStartInput'),
+        bookScopeEnd: g('stdBookScopeEndInput')
+      };
+    }
+
+    function stdBookApplyMeta(meta) {
+      if (!meta) return;
+      const sw = document.getElementById('stdBookModeSwitch');
+      if (sw) sw.checked = !!meta.bookMode;
+      const set = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
+      set('stdBookTitleInput', meta.bookTitle || '');
+      set('stdBookScopeStartInput', meta.bookScopeStart || '');
+      set('stdBookScopeEndInput', meta.bookScopeEnd || '');
+    }
+
+    function stdBookScopeText(start, end) {
+      const s = (start === undefined || start === null) ? '' : String(start).trim();
+      const e = (end === undefined || end === null) ? '' : String(end).trim();
+      if (s && e) return `หน้า ${s} – ${e}`;
+      if (s) return `หน้า ${s} เป็นต้นไป`;
+      if (e) return `ถึงหน้า ${e}`;
+      return 'ไม่ระบุขอบเขตหน้า';
+    }
+
+    function stdBookSaveMeta() {
+      try { localStorage.setItem(STD_BOOK_STORAGE_KEY, JSON.stringify(getStdBookMeta())); } catch (_) {}
+    }
+
+    // ---------- สร้างข้อความ Prompt ----------
+    function stdBookRound1Block(meta, pol) {
+      const title = meta.bookTitle || '(ยังไม่ระบุชื่อหนังสือ)';
+      const needLine = pol === 'as_needed'
+        ? '- ให้อ้างอิงหน้าหนังสือเฉพาะข้อที่ต้องใช้เนื้อหาจากหนังสือจริง ๆ ข้ออื่นไม่ต้องใส่เลขหน้าในโจทย์ แต่ทุกข้อยังต้องมี "scope_start" และ "scope_end"'
+        : '- ทุกข้อต้องอ้างอิงเนื้อหาจากหนังสือและต้องระบุเลขหน้าที่ต้องอ่านไว้ในโจทย์ "q" ทุกข้อ';
+      return [
+        '[นโยบายการอ้างอิงหนังสือ รอบที่ 1 (ผู้เรียนไม่ได้อัปรูป ต้องเปิดหนังสือเล่มจริงอ่านเอง)]:',
+        '- ชื่อหนังสือ=' + title,
+        '- รูปหรือ PDF ที่แนบมาให้ AI อ่านเท่านั้น ผู้เรียนจะไม่เห็นรูปในแอป จึงต้องกำหนด "image_name": null และ "crop": null ทุกข้อ',
+        '- ขั้นที่ 1 วิเคราะห์ขอบเขต: ดูเนื้อหาที่แนบทั้งหมด แล้วหาเลขหน้าแรกและเลขหน้าสุดท้ายของช่วงที่แนบ โดยยึด "เลขหน้าที่พิมพ์อยู่ในหนังสือ" เป็นหลัก ไม่ใช่ลำดับหน้าใน PDF หรือเลขที่โปรแกรมอื่นกำกับ (เพราะอาจคลาดเคลื่อน)',
+        '- ขั้นที่ 2 ใส่ผลวิเคราะห์ลงในฟิลด์ "scope_start" และ "scope_end" ของทุกข้อ ให้เป็นค่าเดียวกันทั้งอาเรย์ ห้ามเว้นว่าง (ถ้าเลขหน้าบางหน้าไม่ปรากฏ ให้ใช้ช่วงที่เชื่อถือได้มากที่สุดจากเลขหน้าที่เห็น)',
+        needLine,
+        '- รูปแบบการระบุหน้าใน "q": ขึ้นต้นโจทย์ด้วยเลขหน้าที่ต้องอ่านเสมอ เช่น "จากเอกสารหน้า 11 ข้อใด..." ถ้าต้องใช้หลายหน้าให้ระบุทุกหน้า เช่น "จากเอกสารหน้า 11 และหน้า 12 ..."',
+        '- ถ้าไม่แน่ใจเลขหน้า (เช่น เห็นเลขหน้า 1 แล้วหน้าถัดไปไม่มีเลขหน้า จากนั้นเป็นหน้า 4 ไม่รู้ว่าเป็นหน้า 2 หรือ 3) ให้ระบุเป็นช่วง เช่น "อยู่ระหว่างหน้า 1 ถึงหน้า 4 (ตามหัวข้อเรื่องที่เกี่ยวข้อง)" อย่างน้อยต้องมีเลขหน้าเสมอ ห้ามเขียนลอย ๆ ว่าไม่ทราบหน้า',
+        '- ต้องออกโจทย์ในขอบเขตหน้าที่วิเคราะห์ได้เท่านั้น ห้ามออกเกินเนื้อหาที่แนบ'
+      ].join('\n');
+    }
+
+    function stdBookRound2Block(meta) {
+      const title = meta.bookTitle || '(ยังไม่ระบุชื่อหนังสือ)';
+      return [
+        '[นโยบายการอ้างอิงหนังสือ รอบที่ 2 (ผู้เรียนไม่ได้อัปรูป ต้องเปิดหนังสือเล่มจริงอ่านเอง)]:',
+        '- ชื่อหนังสือ=' + title,
+        '- ใน "q" ของข้อที่ต้องใช้เนื้อหาจากหนังสือ ให้ระบุเลขหน้าที่ต้องเปิดอ่าน เช่น "จากเอกสารหน้า 11 ..." ใช้เลขหน้าที่พิมพ์ในหนังสือ ถ้าไม่แน่ใจให้ระบุเป็นช่วงหน้า เช่น "อยู่ระหว่างหน้า 1 ถึงหน้า 4"',
+        '- ต้องกำหนด "image_name": null และ "crop": null ทุกข้อ'
+      ].join('\n');
+    }
+
+    function stdBookPatchPrompts() {
+      const meta = getStdBookMeta();
+      if (!meta.bookMode) return;
+
+      // รอบ 1
+      const p1 = (document.getElementById('round1ImagePolicy') || {}).value;
+      const b1 = document.getElementById('promptRound1Box');
+      if (b1 && b1.dataset.userEdited !== 'true' && p1 !== 'no_image' && b1.value) {
+        let v = b1.value;
+        const s = v.indexOf('[นโยบายรูปภาพรอบที่ 1]:');
+        const e = s >= 0 ? v.indexOf('\n\n[กฎเหล็กเรื่องตัวเลือก', s) : -1;
+        if (s >= 0 && e > s) v = v.slice(0, s) + stdBookRound1Block(meta, p1) + v.slice(e);
+        v = v.replace(/"image_name":\s*"image1\.jpg",(\s*)"crop": null,/, (m, ws) =>
+          '"image_name": null,' + ws + '"crop": null,' + ws +
+          '"scope_start": "เลขหน้าแรกของขอบเขต (ตัวเลขตามที่พิมพ์ในหนังสือ)",' + ws +
+          '"scope_end": "เลขหน้าสุดท้ายของขอบเขต",');
+        b1.value = v;
+      }
+
+      // รอบ 2 (เฉพาะเมื่อเลือกให้อิงรูป/เอกสาร)
+      const p2 = (document.getElementById('round2ImagePolicy') || {}).value;
+      const b2 = document.getElementById('promptRound2Box');
+      if (b2 && b2.dataset.userEdited !== 'true' && p2 && p2 !== 'no_image' && b2.value) {
+        let v = b2.value;
+        const s = v.indexOf('[นโยบายรูปภาพรอบที่ 2 (ปลายภาค)]:');
+        const e = s >= 0 ? v.indexOf('\n\n[กฎพิเศษสำหรับข้อสอบปลายภาค', s) : -1;
+        if (s >= 0 && e > s) v = v.slice(0, s) + stdBookRound2Block(meta) + v.slice(e);
+        v = v.replace(/"image_name":\s*"image1\.jpg"/g, '"image_name": null');
+        b2.value = v;
+      }
+    }
+
+    const stdBookOrigBuildAllPrompts = window.buildAllPrompts;
+    if (typeof stdBookOrigBuildAllPrompts === 'function') {
+      window.buildAllPrompts = function () {
+        const r = stdBookOrigBuildAllPrompts.apply(this, arguments);
+        try { stdBookPatchPrompts(); } catch (err) { console.error('stdBookPatchPrompts', err); }
+        return r;
+      };
+    }
+
+    // ---------- ดึงขอบเขตจาก JSON ที่วาง (Normalizer เดิมตัดฟิลด์ scope_* ทิ้ง จึงจับจากข้อความดิบ) ----------
+    function stdBookScanScope(text) {
+      if (typeof text !== 'string' || text.indexOf('scope_start') < 0) return;
+      const m1 = text.match(/"scope_start"\s*:\s*"?([^",}\r\n]+?)"?\s*[,}\r\n]/);
+      const m2 = text.match(/"scope_end"\s*:\s*"?([^",}\r\n]+?)"?\s*[,}\r\n]/);
+      const ok = (m) => m && m[1] && !/^เลขหน้า/.test(m[1].trim());
+      let changed = false;
+      if (ok(m1)) {
+        const el = document.getElementById('stdBookScopeStartInput');
+        if (el) { el.value = m1[1].trim(); changed = true; }
+        window.currentFormBookScope.start = m1[1].trim();
+      }
+      if (ok(m2)) {
+        const el = document.getElementById('stdBookScopeEndInput');
+        if (el) { el.value = m2[1].trim(); changed = true; }
+        window.currentFormBookScope.end = m2[1].trim();
+      }
+      if (changed) {
+        stdBookSaveMeta();
+        if (typeof showToast === 'function' && getStdBookMeta().bookMode) {
+          showToast('📚 ดึงขอบเขตหน้าจาก JSON แล้ว: ' + stdBookScopeText(window.currentFormBookScope.start, window.currentFormBookScope.end));
+        }
+      }
+    }
+
+    function stdBookHookJsonBox() {
+      const box = document.getElementById('jsonRound1Box');
+      if (!box || box.__stdBookHooked) return;
+      const proto = (box instanceof HTMLTextAreaElement) ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+      const d = Object.getOwnPropertyDescriptor(proto, 'value');
+      if (d && d.get && d.set) {
+        Object.defineProperty(box, 'value', {
+          configurable: true,
+          get() { return d.get.call(this); },
+          set(v) { try { stdBookScanScope(v); } catch (_) {} d.set.call(this, v); }
+        });
+      }
+      box.addEventListener('input', () => { try { stdBookScanScope(box.value); } catch (_) {} });
+      box.__stdBookHooked = true;
+    }
+
+    // ---------- UI สวิตช์ ----------
+    function onStdBookModeChanged(silent) {
+      const meta = getStdBookMeta();
+      const fields = document.getElementById('stdBookFields');
+      if (fields) fields.classList.toggle('hidden', !meta.bookMode);
+      const l = document.getElementById('stdBookLabelLeft');
+      const r = document.getElementById('stdBookLabelRight');
+      if (l) { l.classList.toggle('text-[#344622]', !meta.bookMode); l.classList.toggle('text-[#9a8c7b]', meta.bookMode); }
+      if (r) { r.classList.toggle('text-[#bc6c25]', meta.bookMode); r.classList.toggle('text-[#9a8c7b]', !meta.bookMode); }
+
+      try { if (typeof window.buildAllPrompts === 'function') window.buildAllPrompts(); } catch (_) {}
+
+      if (silent !== true) {
+        const b1 = document.getElementById('promptRound1Box');
+        const b2 = document.getElementById('promptRound2Box');
+        if (typeof showToast === 'function' && ((b1 && b1.dataset.userEdited === 'true') || (b2 && b2.dataset.userEdited === 'true'))) {
+          showToast('⚠️ Prompt ที่คุณแก้เองไว้จะไม่ถูกสร้างใหม่ กดปุ่มคืนค่าเริ่มต้นของ Prompt นั้นเพื่อให้ข้อความโหมดหนังสือมีผล');
+        }
+        stdBookSaveMeta();
+        try { if (typeof window.saveFormToLocalStorage === 'function') window.saveFormToLocalStorage(false); } catch (_) {}
+      }
+    }
+    window.onStdBookModeChanged = onStdBookModeChanged;
+
+    function onStdBookFieldsChanged(titleChanged) {
+      stdBookSaveMeta();
+      if (titleChanged) { try { window.buildAllPrompts(); } catch (_) {} }
+      try { if (typeof window.saveFormToLocalStorage === 'function') window.saveFormToLocalStorage(false); } catch (_) {}
+    }
+    window.onStdBookFieldsChanged = onStdBookFieldsChanged;
+
+    // ---------- บันทึก / กู้คืนฟอร์ม ----------
+    (function () {
+      if (typeof window.saveFormToLocalStorage === 'function') {
+        const origSave = window.saveFormToLocalStorage;
+        window.saveFormToLocalStorage = function () {
+          const res = origSave.apply(this, arguments);
+          stdBookSaveMeta();
+          return res;
+        };
+      }
+      if (typeof window.restoreFormFromLocalStorage === 'function') {
+        const origRestore = window.restoreFormFromLocalStorage;
+        window.restoreFormFromLocalStorage = function () {
+          const res = origRestore.apply(this, arguments);
+          try {
+            const raw = localStorage.getItem(STD_BOOK_STORAGE_KEY);
+            if (raw) stdBookApplyMeta(JSON.parse(raw));
+            onStdBookModeChanged(true);
+          } catch (_) {}
+          return res;
+        };
+      }
+    })();
+
+    // ---------- เจนแท็บ: ติดฟิลด์หนังสือให้โมดูลใหม่ ----------
+    (function () {
+      const origGen = window.generateAndSaveAsNewModuleTab;
+      if (typeof origGen !== 'function') return;
+      window.generateAndSaveAsNewModuleTab = function (startImmediately) {
+        const meta = getStdBookMeta();
+        if (!meta.bookMode) return origGen.apply(this, arguments);
+
+        if (!meta.bookTitle) {
+          const go = confirm('⚠️ ยังไม่ได้กรอกชื่อหนังสือ ผู้เรียนจะไม่รู้ว่าต้องเปิดหนังสือเล่มไหน\nต้องการสร้างบทเรียนต่อทั้งที่ไม่มีชื่อหนังสือหรือไม่?');
+          if (!go) return;
+        }
+        const before = lessonModules.length;
+        const res = origGen.call(this, false);
+        if (lessonModules.length > before) {
+          const idx = lessonModules.length - 1;
+          const mod = lessonModules[idx];
+          mod.bookMode = true;
+          mod.bookTitle = meta.bookTitle;
+          mod.bookScopeStart = meta.bookScopeStart;
+          mod.bookScopeEnd = meta.bookScopeEnd;
+          try { persistToLocalStorage(); } catch (_) {}
+          try { renderModulePackUI(); } catch (_) {}
+          if (startImmediately === true) {
+            try { launchExamFromModule(idx); } catch (err) { console.error(err); }
+          }
+        }
+        return res;
+      };
+    })();
+
+    // ---------- ดึงบทกลับเข้าฟอร์ม ----------
+    (function () {
+      const origLoad = window.loadModuleIntoDashboard;
+      if (typeof origLoad !== 'function') return;
+      window.loadModuleIntoDashboard = function (idx) {
+        const res = origLoad.apply(this, arguments);
+        try {
+          const mod = lessonModules[idx];
+          if (mod && !mod.moduleMode) {
+            stdBookApplyMeta({
+              bookMode: !!mod.bookMode,
+              bookTitle: mod.bookTitle || '',
+              bookScopeStart: mod.bookScopeStart || '',
+              bookScopeEnd: mod.bookScopeEnd || ''
+            });
+            onStdBookModeChanged(true);
+          }
+        } catch (_) {}
+        return res;
+      };
+    })();
+
+    // ---------- ตัวอ่านเอกสาร / ดูรูปด่วน (โหมดหนังสือ) ----------
+    function stdBookFillPanels(mod) {
+      const title = (mod && mod.bookTitle) ? mod.bookTitle : '(ยังไม่ได้ระบุชื่อหนังสือ)';
+      const scope = stdBookScopeText(mod && mod.bookScopeStart, mod && mod.bookScopeEnd);
+      const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      set('docBookTitle', title); set('docBookScope', scope);
+      set('quickBookTitle', title); set('quickBookScope', scope);
+    }
+
+    function stdBookSetReaderMode(on, mod) {
+      const img = document.getElementById('docViewerImage');
+      const panel = document.getElementById('docViewerBookPanel');
+      const nav = document.getElementById('docViewerNavButtons');
+      const ind = document.getElementById('docViewerPageIndicator');
+      const main = document.getElementById('docViewerMainActionButton');
+      if (img) img.classList.toggle('hidden', on);
+      if (panel) panel.classList.toggle('hidden', !on);
+      if (nav) nav.classList.toggle('hidden', on);
+      if (ind) ind.classList.toggle('hidden', on);
+      if (main) main.style.marginLeft = on ? 'auto' : '';
+      if (on) stdBookFillPanels(mod);
+    }
+
+    function stdBookSetQuickMode(on, mod) {
+      const img = document.getElementById('quickDocImage');
+      const panel = document.getElementById('quickDocBookPanel');
+      const nav = document.getElementById('quickDocNavButtons');
+      const ind = document.getElementById('quickDocPageIndicator');
+      const close = document.getElementById('quickDocCloseBtn');
+      const head = document.getElementById('quickDocHeaderTitle');
+      if (img) img.classList.toggle('hidden', on);
+      if (panel) panel.classList.toggle('hidden', !on);
+      if (nav) nav.classList.toggle('hidden', on);
+      if (ind) ind.classList.toggle('hidden', on);
+      if (close) close.style.marginLeft = on ? 'auto' : '';
+      if (head) head.textContent = on ? 'หนังสือที่ต้องเปิดอ่านประกอบการเรียน' : 'เอกสารรูปภาพเนื้อหาประกอบการเรียน';
+      if (on) stdBookFillPanels(mod);
+    }
+
+    (function () {
+      const origStartCheck = window.startQuizWithReaderCheck;
+      const origOpenAt = window.openDocumentReaderAt;
+      const origBeforeR2 = window.openDocumentReaderBeforeRound2;
+      const origClose = window.closeDocumentReader;
+      const origOpenQuick = window.openPopupContentDocViewer;
+      const origCloseQuick = window.closePopupContentDocViewer;
+      const origRender = window.renderCurrentQuestion;
+
+      if (typeof origStartCheck === 'function') {
+        window.startQuizWithReaderCheck = function (roundKey) {
+          const mod = activeExamModule;
+          if (isStdBookModule(mod) && roundKey === 'round1') {
+            currentRoundMode = roundKey;
+            if (!mod.quizSets || !mod.quizSets[roundKey] || mod.quizSets[roundKey].length === 0) {
+              return alert('ยังไม่มีข้อสอบในรอบนี้ครับ');
+            }
+            stdBookReaderActive = true;
+            return window.openDocumentReaderAt(0);
+          }
+          return origStartCheck.apply(this, arguments);
+        };
+      }
+
+      if (typeof origOpenAt === 'function') {
+        window.openDocumentReaderAt = function (index) {
+          const mod = activeExamModule;
+          if (!(stdBookReaderActive && isStdBookModule(mod))) return origOpenAt.apply(this, arguments);
+
+          docViewerMode = 'initial';
+          stdBookSetReaderMode(true, mod);
+          const limitMinutes = parseFloat(mod.readingTimeLimit) || 2;
+          readingCountdownSeconds = Math.round(limitMinutes * 60);
+          readingCountdownMax = readingCountdownSeconds;
+
+          document.getElementById('readingTimerContainer').classList.remove('hidden');
+          document.getElementById('readingTimerBarWrapper').classList.remove('hidden');
+          document.getElementById('docViewerHeaderTitle').innerText = '📚 ให้อ่านหนังสือตามขอบเขตนี้ (มีเวลาจำกัด)';
+          document.getElementById('docViewerSubTitle').innerText = `เปิดหนังสือเล่มจริงอ่านตามขอบเขตด้านล่าง จำกัดเวลา ${limitMinutes} นาที เมื่อหมดเวลาจะเข้าสู่แบบฝึกหัดทันที`;
+          document.getElementById('docViewerMainActionButton').innerHTML = '<span>✅ อ่านหนังสือเสร็จแล้ว พร้อมทำแบบฝึกหัดทันที ➔</span>';
+
+          startReadingCountdown();
+          document.getElementById('documentReaderModal').classList.remove('hidden');
+        };
+      }
+
+      if (typeof origBeforeR2 === 'function') {
+        window.openDocumentReaderBeforeRound2 = function () {
+          const mod = activeExamModule;
+          if (!isStdBookModule(mod)) return origBeforeR2.apply(this, arguments);
+
+          docViewerMode = 'beforeRound2';
+          docViewerPageIndex = 0;
+          stopReadingCountdown();
+          stdBookSetReaderMode(true, mod);
+          document.getElementById('readingTimerContainer').classList.add('hidden');
+          document.getElementById('readingTimerBarWrapper').classList.add('hidden');
+          document.getElementById('docViewerHeaderTitle').innerText = '📚 อ่านหนังสือทบทวนครั้งสุดท้ายก่อนเข้าสอบปลายภาค';
+          document.getElementById('docViewerSubTitle').innerText = 'รอบนี้ไม่จำกัดเวลาอ่าน เปิดหนังสือเล่มจริงอ่านตามขอบเขตด้านล่างจนมั่นใจแล้วกดเข้าห้องสอบได้เลย';
+          document.getElementById('docViewerMainActionButton').innerHTML = '<span>🚀 พร้อมทำข้อสอบปลายภาคแล้ว (กดเพื่อเริ่ม) ➔</span>';
+          document.getElementById('documentReaderModal').classList.remove('hidden');
+        };
+      }
+
+      if (typeof origClose === 'function') {
+        window.closeDocumentReader = function () {
+          stdBookSetReaderMode(false);
+          stdBookReaderActive = false;
+          return origClose.apply(this, arguments);
+        };
+      }
+
+      if (typeof origOpenQuick === 'function') {
+        window.openPopupContentDocViewer = function () {
+          const mod = activeExamModule;
+          if (!isStdBookModule(mod)) return origOpenQuick.apply(this, arguments);
+
+          // คงตรรกะลงโทษรอบ 2 เหมือนเดิม
+          if (isQuizActive && currentRoundMode === 'round2') {
+            if (activeQueue.length > 0 && !currentQuestionState.answered) {
+              const currentQ = activeQueue[0];
+              if (!currentQ.penalizedByDocView) {
+                const confirmView = confirm(
+                  "⚠️ คำเตือนการสอบปลายภาค (รอบที่ 2):\n" +
+                  "การเปิดดูเอกสารในรอบนี้ จะถือว่าข้อนี้ 'ตอบผิดทันที'\n" +
+                  "(แม้จะตอบถูกหลังจากเปิดดู ก็ยังจะถือว่าข้อนี้ตอบผิด และจะถูกวนกลับมาให้ทำใหม่เสมือนข้อนั้นตอบผิด)\n\n" +
+                  "คุณยังยืนยันที่จะดูหรือไม่?"
+                );
+                if (!confirmView) return;
+                currentQ.penalizedByDocView = true;
+              }
+            }
+          }
+          stdBookSetQuickMode(true, mod);
+          document.getElementById('quickContentDocModal').classList.remove('hidden');
+        };
+      }
+
+      if (typeof origCloseQuick === 'function') {
+        window.closePopupContentDocViewer = function () {
+          const r = origCloseQuick.apply(this, arguments);
+          stdBookSetQuickMode(false);
+          return r;
+        };
+      }
+
+      if (typeof origRender === 'function') {
+        window.renderCurrentQuestion = function () {
+          const r = origRender.apply(this, arguments);
+          try { stdBookRenderBanner(); } catch (err) { console.error('stdBookRenderBanner', err); }
+          return r;
+        };
+      }
+    })();
+
+    function stdBookRenderBanner() {
+      const mod = activeExamModule;
+      const hdr = document.getElementById('examQuestionHeaderId');
+      const isBook = isStdBookModule(mod);
+
+      // ป้ายปุ่มดูรูปด่วน
+      const btn = document.getElementById('btnExamDocQuickView');
+      if (btn) {
+        const sp = btn.querySelector('span');
+        if (sp) sp.textContent = isBook ? '📖 ดูหนังสือ' : '📖 ดูรูป';
+      }
+
+      let el = document.getElementById('examBookScopeBanner');
+      const show = isBook && currentRoundMode === 'round1' && hdr && hdr.parentNode;
+      if (!show) {
+        if (el) el.classList.add('hidden');
+        return;
+      }
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'examBookScopeBanner';
+        el.className = 'w-full p-3 mb-2 rounded-2xl border-2 border-[#d6cbb8] bg-[#fbf3e4] text-center';
+        el.style.flexBasis = '100%';
+        hdr.parentNode.insertBefore(el, hdr);
+      }
+      el.classList.remove('hidden');
+      el.innerHTML = '';
+      const t = document.createElement('div');
+      t.className = 'text-xs sm:text-sm font-black text-[#7a4c26]';
+      t.textContent = '📚 ' + (mod.bookTitle || '(ยังไม่ได้ระบุชื่อหนังสือ)');
+      const s = document.createElement('div');
+      s.className = 'text-base sm:text-xl font-black text-[#a4422e]';
+      const hasScope = String(mod.bookScopeStart || '').trim() || String(mod.bookScopeEnd || '').trim();
+      s.textContent = hasScope
+        ? `ขอบเขตการเรียนเริ่มที่หน้า ${mod.bookScopeStart || '?'} ถึงหน้า ${mod.bookScopeEnd || '?'}`
+        : 'ขอบเขต: (ไม่ระบุ — ตรวจสอบหนังสือเอง)';
+      el.appendChild(t);
+      el.appendChild(s);
+
+      // โหมดหนังสือไม่มีรูปประกอบ
+      const w = document.getElementById('examImageWrapper');
+      if (w) w.classList.add('hidden');
+    }
+
+    // ---------- Init ----------
+    function stdBookInit() {
+      try { stdBookHookJsonBox(); } catch (_) {}
+      try {
+        const raw = localStorage.getItem(STD_BOOK_STORAGE_KEY);
+        if (raw) stdBookApplyMeta(JSON.parse(raw));
+      } catch (_) {}
+      ['stdBookScopeStartInput', 'stdBookScopeEndInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', () => {
+            window.currentFormBookScope.start = (document.getElementById('stdBookScopeStartInput') || {}).value || null;
+            window.currentFormBookScope.end = (document.getElementById('stdBookScopeEndInput') || {}).value || null;
+          });
+        }
+      });
+      onStdBookModeChanged(true);
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', stdBookInit);
+    } else {
+      stdBookInit();
+    }
+
+<!-- [/BLOCK:37_JS_STD_BOOK_MODE] -->
 
 <!-- [BLOCK:36_JS_COPY_EXAM_STUDIO_AND_RUNTIME] -->
     // =========================================================================
