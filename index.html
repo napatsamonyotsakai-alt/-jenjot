@@ -16671,6 +16671,8 @@ SEARCH:
      * "batch_status.next_start_question": เลขข้อ/จุดเริ่มต้นถัดไป
      * "batch_status.covered_summary": สรุปช่วงรูปและข้อที่คัดลอกไปแล้วในรอบนี้
      * "batch_status.continuation_note": คำแนะนำสั้นๆ สำหรับรอบถัดไป
+7. **กฎเหล็ก JSON (สำคัญมาก — ห้ามพลาด)**:
+   - หากในข้อความโจทย์ ("q"), คำตอบ ("correct"), ตัวเลือกผิด ("wrong") หรือคำอธิบาย ("exp") มีเครื่องหมายคำพูดคู่ (") เช่น ประโยค Direct speech ("...") ต้อง Escape เป็น \\" เสมอ (เช่น "Tony said, \\"I don't have any money.\\"") ห้ามใส่เครื่องหมาย " ดิบๆ ซ้อนภายในค่า String ของ JSON โดยเด็ดขาด
 
 **ตอบกลับเป็น JSON Object ดิบเท่านั้น**:
 {
@@ -16714,6 +16716,7 @@ SEARCH:
 1. เริ่มคัดลอกต่อจากจุดที่ค้างไว้ทันที (ห้ามคัดลอกข้อที่ทำไปแล้วซ้ำอีก)
 2. ระบุ "requires_image", "origin_image_index", "origin_page", "origin_label", "has_answer_image", "answer_image_index", "answer_page", "answer_label", "q", "correct", "wrong", "exp" ตามรูปแบบเดิมทุกประการ
 3. หากรอบนี้คัดลอกจนถึงข้อสุดท้ายของรูปทั้งหมดแล้ว ให้ตั้ง "batch_status.has_more": false แต่หากยังไม่หมด ให้ตั้ง "batch_status.has_more": true พร้อมระบุพิกัดเริ่มต่อในรอบถัดไป
+4. **กฎเหล็ก JSON (สำคัญมาก — ห้ามพลาด)**: หากในข้อความโจทย์ ("q"), คำตอบ ("correct"), ตัวเลือกผิด ("wrong") หรือคำอธิบาย ("exp") มีเครื่องหมายคำพูดคู่ (") ต้อง Escape เป็น \\" เสมอ (เช่น "Tony said, \\"I don't have any money.\\"") ห้ามใส่ " ดิบๆ ซ้อนภายในค่า String ของ JSON โดยเด็ดขาด
 
 **ตอบกลับเป็น JSON Object ดิบเท่านั้น**:
 {
@@ -16743,6 +16746,124 @@ SEARCH:
   ]
 }`
     };
+
+    function repairUnescapedJsonQuotes(jsonStr, escapeControlChars = false) {
+      if (!jsonStr || typeof jsonStr !== 'string') return jsonStr || '';
+      let out = '';
+      let inString = false;
+      let escaped = false;
+      const stack = [];
+      const len = jsonStr.length;
+
+      for (let i = 0; i < len; i++) {
+        const ch = jsonStr[i];
+
+        if (!inString) {
+          if (ch === '"') {
+            inString = true;
+            out += ch;
+          } else {
+            if (ch === '{' || ch === '[') stack.push(ch);
+            else if ((ch === '}' || ch === ']') && stack.length > 0) stack.pop();
+            out += ch;
+          }
+          continue;
+        }
+
+        if (escaped) {
+          escaped = false;
+          out += ch;
+          continue;
+        }
+
+        if (ch === '\\') {
+          escaped = true;
+          out += ch;
+          continue;
+        }
+
+        if (ch === '"') {
+          let nextIdx = i + 1;
+          while (nextIdx < len && /\s/.test(jsonStr[nextIdx])) nextIdx++;
+          const nextChar = nextIdx < len ? jsonStr[nextIdx] : '';
+
+          let isClosingQuote = false;
+          if (nextIdx >= len) {
+            isClosingQuote = true;
+          } else if (nextChar === ':') {
+            isClosingQuote = true;
+          } else if (nextChar === '}' || nextChar === ']') {
+            isClosingQuote = true;
+          } else if (nextChar === ',') {
+            let afterCommaIdx = nextIdx + 1;
+            while (afterCommaIdx < len && /\s/.test(jsonStr[afterCommaIdx])) afterCommaIdx++;
+            const afterSlice = jsonStr.slice(afterCommaIdx);
+            const topContainer = stack.length > 0 ? stack[stack.length - 1] : '';
+            if (topContainer === '{') {
+              isClosingQuote = /^(?:\}|"(?:[^"\\]|\\.)*"\s*:)/.test(afterSlice);
+            } else {
+              isClosingQuote = /^(?:"|\{|\[|\]|\}|-?\d|(?:true|false|null)(?=\s*[,\]\}]))/.test(afterSlice);
+            }
+          }
+
+          if (isClosingQuote) {
+            inString = false;
+            out += ch;
+          } else {
+            out += '\\"';
+          }
+          continue;
+        }
+
+        if (escapeControlChars) {
+          if (ch === '\n') { out += '\\n'; continue; }
+          if (ch === '\r') { out += '\\r'; continue; }
+          if (ch === '\t') { out += '\\t'; continue; }
+        }
+        out += ch;
+      }
+
+      return out;
+    }
+
+    function parseJsonWithQuoteRepair(raw, allowObject = true) {
+      if (!raw || typeof raw !== 'string') throw new Error("ไม่มีข้อมูล JSON");
+      let str = raw.trim()
+        .replace(/^\x60\x60\x60(?:json)?\s*/i, '')
+        .replace(/\s*\x60\x60\x60$/i, '')
+        .trim();
+
+      const firstObj = str.indexOf('{');
+      const firstArr = str.indexOf('[');
+      if (allowObject && firstObj !== -1 && (firstArr === -1 || firstObj < firstArr)) {
+        const lastObj = str.lastIndexOf('}');
+        if (lastObj !== -1) str = str.substring(firstObj, lastObj + 1);
+      } else if (firstArr !== -1) {
+        const lastArr = str.lastIndexOf(']');
+        if (lastArr !== -1) str = str.substring(firstArr, lastArr + 1);
+      }
+
+      str = str.replace(/\\+\s+/g, ' ');
+      str = str.replace(/,\s*([\]}])/g, '$1');
+      str = str.replace(/\\([a-zA-Z0-9_{}^+\-*\/=,.\(\)\[\]\\|><])/g, (match, char) => {
+        if (char === '"' || char === '\\' || char === '/') return match;
+        return '\\\\' + char;
+      });
+
+      try {
+        return JSON.parse(str);
+      } catch (firstErr) {
+        try {
+          return JSON.parse(repairUnescapedJsonQuotes(str, false));
+        } catch (secondErr) {
+          try {
+            return JSON.parse(repairUnescapedJsonQuotes(str, true));
+          } catch (thirdErr) {
+            throw firstErr;
+          }
+        }
+      }
+    }
 
     let ceFormData = {
       questions: [],
@@ -17247,7 +17368,7 @@ SEARCH:
 
     function processCeJsonRaw(raw, appendMode = false) {
       if (!raw || !raw.trim()) throw new Error("ไม่มีข้อมูล JSON");
-      const parsed = parseJsonFlexible(raw);
+      const parsed = parseJsonWithQuoteRepair(raw, true);
       let rawQuestions = [];
       let bStatus = null;
 
@@ -18221,6 +18342,41 @@ SEARCH:
     (function installCopyExamAndSystemHooks() {
       if (window.__copyExamHooksInstalled) return;
       window.__copyExamHooksInstalled = true;
+
+      // 0. แพตช์ครอบตัว Parse JSON (parseJsonFlexible & bulletproofJsonParse) ให้รองรับเครื่องหมายคำพูด (") ซ้อนในข้อความและ Array
+      if (typeof window.parseJsonFlexible === 'function' && !window.parseJsonFlexible.__patchedQuoteRepair) {
+        const origParseJsonFlexible = window.parseJsonFlexible;
+        const wrappedParseFlexible = function(raw) {
+          try {
+            return origParseJsonFlexible.apply(this, arguments);
+          } catch (origErr) {
+            try {
+              return parseJsonWithQuoteRepair(raw, true);
+            } catch (_) {
+              throw origErr;
+            }
+          }
+        };
+        wrappedParseFlexible.__patchedQuoteRepair = true;
+        window.parseJsonFlexible = wrappedParseFlexible;
+      }
+
+      if (typeof window.bulletproofJsonParse === 'function' && !window.bulletproofJsonParse.__patchedQuoteRepair) {
+        const origBulletproofParse = window.bulletproofJsonParse;
+        const wrappedBulletproof = function(raw) {
+          try {
+            return origBulletproofParse.apply(this, arguments);
+          } catch (origErr) {
+            try {
+              return parseJsonWithQuoteRepair(raw, false);
+            } catch (_) {
+              throw origErr;
+            }
+          }
+        };
+        wrappedBulletproof.__patchedQuoteRepair = true;
+        window.bulletproofJsonParse = wrappedBulletproof;
+      }
 
       const activeBtnCls = "flex-1 min-w-[160px] bg-[#606c38] text-[#fefae0] font-black py-2.5 px-3 rounded-xl text-xs sm:text-sm transition shadow-xs border border-[#4d572d]";
       const idleBtnCls = "flex-1 min-w-[160px] bg-white/85 hover:bg-white text-[#42392e] border border-[#cfc3af] font-black py-2.5 px-3 rounded-xl text-xs sm:text-sm transition shadow-xs";
