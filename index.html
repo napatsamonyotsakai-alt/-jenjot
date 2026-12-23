@@ -79,8 +79,26 @@
     html, body {
       overscroll-behavior: none !important;
       overscroll-behavior-y: none !important;
+      touch-action: manipulation;
       background-color: #f7f4ed;
       color: #3e3832;
+    }
+
+    /* ป้องกัน Pull-to-Refresh (ไถลงแล้วรีเซ็ตหน้าเว็บ) และลดอาการเด้งของคอนเทนเนอร์ที่มีการเลื่อนในทุกโหมด */
+    #setupDashboardPage,
+    #learnerPortalPage,
+    #examPortalPage,
+    #examPaperPortalPage,
+    #readingExercisePortalPage,
+    #copyExamPortalPage,
+    #clozePracticePage,
+    #resultSection,
+    .overflow-y-auto,
+    .overflow-auto,
+    .exp-3col-scroll,
+    textarea {
+      overscroll-behavior: none !important;
+      overscroll-behavior-y: none !important;
     }
 
     /* ล็อก Root Viewport เมื่ออยู่ในโหมดเต็มจอ เพื่อป้องกัน iPadOS Safari ดึงขอบบนแล้วเด้งออกจากเต็มจอ */
